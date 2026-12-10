@@ -131,6 +131,7 @@
 <script>
 const KEY='lluera-rallye-notes-v1';const tagsList=['RASANTE','CORTA','LARGA','SE CIERRA','SE ABRE','NO CORTAR','FRENAR','PUENTE','PELIGRO'];
 let data=load(),side='D',num=3,selectedTags=[],watchId=null,lastPos=null,race=false,alerted=new Set(),gpsGoodFix=null,gpsFixCount=0;
+let gpsPendingMeters=0,gpsMovingConfirmations=0,displaySpeedMps=null;
 let cameraStream=null,canvasStream=null,mediaRecorder=null,recordChunks=[],recording=false,recordStartedAt=0,recordRaf=0,recordMarkers=Array.isArray(data.recordMarkers)?data.recordMarkers:[];
 let gpsDirty=false,lastFullRenderNoteId=null,lastCanvasDrawAt=0,lastUiRefreshAt=0;
 function blank(){return {stage:'Tramo de prueba',notes:[],anchors:[],gpsKm:0,correction:0,rawKm:0,simOffset:0,leadSeconds:4,visibleNotes:5}}
@@ -138,16 +139,17 @@ function load(){try{const d=JSON.parse(localStorage.getItem(KEY))||blank();retur
 function save(){localStorage.setItem(KEY,JSON.stringify(data));gpsDirty=false;render()}
 function currentNoteId(){const n=sorted().find(x=>x.km>=effectiveKm());return n?.id||'__finish__'}
 function updateLiveDisplays(){
- const km=effectiveKm(),speed=lastPos&&Number.isFinite(lastPos.speed)?Math.max(0,lastPos.speed*3.6):null,acc=lastPos&&Number.isFinite(lastPos.accuracy)?lastPos.accuracy:null;
+ const km=effectiveKm(),speed=displaySpeedMps===null?null:Math.max(0,displaySpeedMps*3.6),acc=lastPos&&Number.isFinite(lastPos.accuracy)?lastPos.accuracy:null;
  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
  set('distanceRead',fmt(km));set('speedRead',speed===null?'-- km/h':Math.round(speed)+' km/h');set('accuracyRead','Precisión: '+(acc===null?'--':Math.round(acc)+' m'));
- set('leadRead','Aviso actual: '+Math.round(Math.max(30,(lastPos?.speed||0)*(data.leadSeconds||4)))+' m');
+ set('leadRead','Aviso actual: '+Math.round(Math.max(30,(displaySpeedMps||0)*(data.leadSeconds||4)))+' m');
  set('recGpsStatus',watchId!==null&&lastPos?'GPS: '+fmt(km):'GPS: sin señal');
 }
 function fmt(km){return Number(km||0).toFixed(3).replace('.',',')+' km'}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function gpsBadgeState(label,state){const el=document.getElementById('gpsBadge');el.textContent=label;el.className='pill '+state}
 function effectiveKm(){return Math.max(0,(Number(data.rawKm)||0)+(Number(data.correction)||0)+(Number(data.simOffset)||0))}
 function sorted(){return [...data.notes].sort((a,b)=>a.km-b.km)}
-function render(){document.getElementById('stageTitle').textContent=data.stage;document.getElementById('distanceRead').textContent=fmt(effectiveKm());document.getElementById('speedRead').textContent=lastPos?Math.round(lastPos.speed*3.6)+' km/h':'-- km/h';document.getElementById('accuracyRead').textContent='Precisión: '+(lastPos?Math.round(lastPos.accuracy)+' m':'--');document.getElementById('calibrationRead').textContent='Corrección: '+(data.correction>=0?'+':'')+Math.round(data.correction*1000)+' m';document.getElementById('leadSeconds').value=data.leadSeconds||4;let speed=lastPos?.speed||0;let lead=Math.max(30,speed*(data.leadSeconds||4))*1;document.getElementById('leadRead').textContent='Aviso actual: '+Math.round(lead)+' m';
+function render(){document.getElementById('stageTitle').textContent=data.stage;document.getElementById('distanceRead').textContent=fmt(effectiveKm());document.getElementById('speedRead').textContent=displaySpeedMps===null?'-- km/h':Math.round(displaySpeedMps*3.6)+' km/h';document.getElementById('accuracyRead').textContent='Precisión: '+(lastPos?Math.round(lastPos.accuracy)+' m':'--');document.getElementById('calibrationRead').textContent='Corrección: '+(data.correction>=0?'+':'')+Math.round(data.correction*1000)+' m';document.getElementById('leadSeconds').value=data.leadSeconds||4;let speed=displaySpeedMps||0;let lead=Math.max(30,speed*(data.leadSeconds||4))*1;document.getElementById('leadRead').textContent='Aviso actual: '+Math.round(lead)+' m';
  let ns=sorted();let idx=ns.findIndex(n=>n.km>=effectiveKm());if(idx<0)idx=ns.length;let current=ns[idx]||null;let count=Math.max(1,Math.min(5,Number(data.visibleNotes)||5));let before=Math.floor((count-1)/2),after=count-1-before;let window=Array.from({length:count},(_,i)=>ns[idx-before+i]||null);let currentSlot=before;let html='';window.forEach((n,i)=>{let actual=i===currentSlot&&!!n&&n===current;let label=!n?'—':(n.kind==='curve'?n.side+n.num+(n.tags.length?' + '+n.tags.join(' + '):''):n.text);let dist=n?Math.round((n.km-effectiveKm())*1000):'';let pos= !n?'':(n.km<effectiveKm()?'PASADA':(actual?'ACTUAL':'A '+dist+' m'));html+=`<div class="note ${actual?'current':''}"><div class="between"><span class="pill">${actual?'NOTA ACTUAL':n?(n.km<effectiveKm()?'ANTERIOR':'SIGUIENTE'):'SIN NOTA'}</span><span class="dist">${n?fmt(n.km):''}</span></div><div class="kind">${esc(label)}</div><div class="dist">${esc(pos)} ${n&&n.desc?' · '+esc(n.desc):''}</div></div>`});document.getElementById('noteWindow').innerHTML=html;document.getElementById('raceNoteWindow').innerHTML=html;document.getElementById('windowCountBadge').textContent=count+' '+(count===1?'posición':'posiciones');document.getElementById('raceWindowCountBadge').textContent=count+' '+(count===1?'posición':'posiciones');document.getElementById('visibleNotes').value=String(count);
  document.getElementById('allNotes').innerHTML=ns.length?ns.map(n=>noteRow(n)).join(''):'<p class="hint">Todavía no hay notas.</p>';let rbs=ns.filter(n=>n.kind==='roadbook');document.getElementById('roadbookList').innerHTML=rbs.length?rbs.map(n=>noteRow(n)).join(''):'<p class="hint">Sin referencias de roadbook.</p>';document.getElementById('anchorsList').innerHTML=data.anchors.map((a,i)=>`<div class="note listitem"><div class="grow">Roadbook ${fmt(a.rb)} → GPS ${fmt(a.gps)}</div><button onclick="deleteAnchor(${i})">×</button></div>`).join('');document.getElementById('stageName').value=data.stage;document.getElementById('raceStatus').textContent=race?'Modo competición activo':'Modo detenido';}
 function noteRow(n){return `<div class="note listitem"><div class="grow"><b>${esc(n.kind==='curve'?n.side+n.num+(n.tags.length?' + '+n.tags.join(' + '):''):n.text)}</b><div class="dist">${fmt(n.km)} · ${n.kind==='roadbook'?'Roadbook':'GPS'}${n.desc?' · '+esc(n.desc):''}</div></div><button onclick="editNote('${n.id}')">Editar</button><button class="danger" onclick="deleteNote('${n.id}')">×</button></div>`}
@@ -163,7 +165,7 @@ window.deleteAnchor=i=>{data.anchors.splice(i,1);data.notes.filter(n=>n.kind==='
 document.getElementById('calibrate').onclick=()=>{let target=Number(document.getElementById('calTarget').value);if(!Number.isFinite(target)||target<0){alert('Introduce una distancia real válida.');return}let before=effectiveKm();data.correction+=target-before;data.notes.forEach(n=>{if(n.kind==='curve'){} });save();document.getElementById('calTarget').value='';alert('Corrección aplicada. La distancia original GPS se conserva.')};
 document.getElementById('leadSeconds').onchange=e=>{data.leadSeconds=Math.max(1,Math.min(20,Number(e.target.value)||4));save()};
 document.getElementById('visibleNotes').onchange=e=>{data.visibleNotes=Math.max(1,Math.min(5,Number(e.target.value)||5));save()};
-document.getElementById('gpsZero').onclick=()=>{if(!lastPos||lastPos.accuracy>50){alert('Todavía no hay una posición GPS suficientemente precisa. Inicia el GPS y espera a tener una precisión de 50 m o mejor.');return}if(!confirm('¿Poner el kilometraje del tramo a 0,000 km en esta posición? Las notas y coordenadas guardadas no se borrarán.'))return;data.rawKm=0;data.correction=0;data.simOffset=0;gpsGoodFix=lastPos;alerted.clear();document.getElementById('gpsMessage').textContent='Kilometraje puesto a cero en la posición actual. La salida del tramo queda establecida.';save();};
+document.getElementById('gpsZero').onclick=()=>{if(!lastPos||lastPos.accuracy>50){alert('Todavía no hay una posición GPS suficientemente precisa. Inicia el GPS y espera a tener una precisión de 50 m o mejor.');return}if(!confirm('¿Poner el kilometraje del tramo a 0,000 km en esta posición? Las notas y coordenadas guardadas no se borrarán.'))return;data.rawKm=0;data.correction=0;data.simOffset=0;gpsPendingMeters=0;gpsMovingConfirmations=0;gpsGoodFix=lastPos;alerted.clear();document.getElementById('gpsMessage').textContent='Kilometraje puesto a cero en la posición actual. La salida del tramo queda establecida.';save();};
 function hav(a,b){let R=6371000,p=Math.PI/180,d1=(b.lat-a.lat)*p,d2=(b.lon-a.lon)*p;let x=Math.sin(d1/2)**2+Math.cos(a.lat*p)*Math.cos(b.lat*p)*Math.sin(d2/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 function gpsErrorMessage(err){
  const messages={1:'Permiso denegado. En Android: Ajustes > Aplicaciones > Chrome > Permisos > Ubicación. Después permite la ubicación para esta web.',2:'Android no ha podido determinar la ubicación. Activa Ubicación/GPS, sal al exterior y vuelve a intentarlo.',3:'Se agotó el tiempo esperando al GPS. Prueba al aire libre y vuelve a iniciar.'};
@@ -186,27 +188,51 @@ document.getElementById('gpsStart').onclick=async()=>{
    const c={lat:pos.coords.latitude,lon:pos.coords.longitude,accuracy:pos.coords.accuracy,speed:Number.isFinite(pos.coords.speed)&&pos.coords.speed>=0?pos.coords.speed:null,time:pos.timestamp};
    gpsFixCount++;
    document.getElementById('gpsCoords').textContent='Coordenadas: '+c.lat.toFixed(5)+', '+c.lon.toFixed(5);
-   if(c.accuracy>50){
+   // Rechazar fixes con precisión demasiado mala: sumarlos generaría deriva y saltos.
+   if(!Number.isFinite(c.accuracy)||c.accuracy>20){
      lastPos=c;
-     document.getElementById('gpsBadge').textContent='GPS impreciso';document.getElementById('gpsBadge').className='pill warn';
-     document.getElementById('gpsMessage').textContent='Se recibe GPS, pero la precisión es de '+Math.round(c.accuracy)+' m. No acumulamos este punto. Espera a tener cielo abierto y mejor señal.';
+     gpsBadgeState('GPS impreciso','warn');
+     document.getElementById('gpsMessage').textContent='Precisión GPS insuficiente (±'+Math.round(c.accuracy)+' m). Este punto no se usa para medir. Espera una señal mejor.';
      updateLiveDisplays();return;
    }
    if(gpsGoodFix){
-     const d=hav(gpsGoodFix,c),dt=Math.max(0.25,(c.time-gpsGoodFix.time)/1000);
-     const plausibleMax=Math.max(35,dt*65);
-     if(d>=1.5&&d<=plausibleMax){
-       // Desplazamiento entre fixes GPS válidos. No se suma cuando el teléfono está quieto.
-       data.rawKm=(Number(data.rawKm)||0)+d/1000;
-     } else if(d>plausibleMax){
-       document.getElementById('gpsMessage').textContent='Salto GPS descartado ('+Math.round(d)+' m en '+dt.toFixed(1)+' s). Conservamos la última posición válida.';
-       lastPos=c;updateLiveDisplays();return;
+     const dt=(c.time-gpsGoodFix.time)/1000;
+     const d=hav(gpsGoodFix,c);
+     if(!(dt>0)||dt>15){
+       // Hueco largo: reanclar sin inventar distancia durante el corte.
+       gpsPendingMeters=0;gpsMovingConfirmations=0;
+     } else {
+       const plausibleMax=Math.max(25,dt*70); // límite físico amplio para evitar saltos GPS
+       if(d>plausibleMax){
+         gpsPendingMeters=0;gpsMovingConfirmations=0;
+         document.getElementById('gpsMessage').textContent='Salto GPS descartado ('+Math.round(d)+' m en '+dt.toFixed(1)+' s). Reanclando en la posición nueva.';
+       } else {
+         const inferredSpeed=d/Math.max(dt,0.25);
+         const motionSpeed=c.speed!==null?c.speed:inferredSpeed;
+         // El GPS informa velocidad cuando puede; si no, usamos distancia/tiempo.
+         // Dos intervalos consecutivos en movimiento confirman el avance y evitan sumar deriva en parado.
+         const moving=c.speed!==null?c.speed>=0.7:inferredSpeed>=1.2;
+         if(moving){
+           gpsPendingMeters+=d;
+           gpsMovingConfirmations++;
+           if(gpsMovingConfirmations>=2){
+             data.rawKm=(Number(data.rawKm)||0)+gpsPendingMeters/1000;
+             gpsPendingMeters=0;
+           }
+         } else {
+           gpsPendingMeters=0;gpsMovingConfirmations=0;
+         }
+         if(Number.isFinite(motionSpeed)&&motionSpeed>=0){
+           const targetSpeed=moving?motionSpeed:0;
+           displaySpeedMps=displaySpeedMps===null?targetSpeed:(displaySpeedMps*0.65+targetSpeed*0.35);
+         }
+       }
      }
    }
    gpsGoodFix=c;lastPos=c;
-   document.getElementById('gpsBadge').textContent='GPS activo';document.getElementById('gpsBadge').className='pill ok';
+   gpsBadgeState('GPS activo','ok');
    document.getElementById('gpsPermission').textContent='Permiso: concedido';document.getElementById('gpsPermission').className='pill ok';
-   document.getElementById('gpsMessage').textContent='GPS recibiendo posiciones. Precisión ±'+Math.round(c.accuracy)+' m · lecturas: '+gpsFixCount+'. La distancia aumenta al desplazarte.';
+   document.getElementById('gpsMessage').textContent='GPS activo · ±'+Math.round(c.accuracy)+' m · lecturas: '+gpsFixCount+'. Se acumulan desplazamientos pequeños cuando se confirma movimiento.';
    gpsDirty=true;updateLiveDisplays();checkAlert();
    const noteId=currentNoteId();if(noteId!==lastFullRenderNoteId){lastFullRenderNoteId=noteId;render();}
  },err=>{
@@ -214,15 +240,15 @@ document.getElementById('gpsStart').onclick=async()=>{
    document.getElementById('gpsMessage').textContent=gpsErrorMessage(err);document.getElementById('gpsPermission').textContent=err.code===1?'Permiso: denegado':'Permiso: revisa ajustes';document.getElementById('gpsPermission').className='pill warn';
  },{enableHighAccuracy:true,maximumAge:0,timeout:30000});
 };
-document.getElementById('gpsStop').onclick=()=>{if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;gpsGoodFix=null;lastPos=null;document.getElementById('gpsBadge').textContent='GPS parado';document.getElementById('gpsBadge').className='pill warn';document.getElementById('gpsMessage').textContent='Seguimiento detenido. La distancia acumulada se conserva.';render()};
-function checkAlert(){if(!race||!lastPos)return;let n=sorted().find(x=>x.km>=effectiveKm());if(!n)return;let lead=Math.max(30,lastPos.speed*(data.leadSeconds||4));let remain=(n.km-effectiveKm())*1000;if(remain<=lead&&!alerted.has(n.id)){alerted.add(n.id);if(navigator.vibrate)navigator.vibrate([120,70,120]);document.getElementById('nextAlert').textContent='Aviso: '+(n.kind==='curve'?n.side+n.num:n.text);}}
+document.getElementById('gpsStop').onclick=()=>{if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;gpsGoodFix=null;lastPos=null;gpsPendingMeters=0;gpsMovingConfirmations=0;displaySpeedMps=null;document.getElementById('gpsBadge').textContent='GPS parado';document.getElementById('gpsBadge').className='pill warn';document.getElementById('gpsMessage').textContent='Seguimiento detenido. La distancia acumulada se conserva.';render()};
+function checkAlert(){if(!race||!lastPos)return;let n=sorted().find(x=>x.km>=effectiveKm());if(!n)return;let lead=Math.max(30,(displaySpeedMps||0)*(data.leadSeconds||4));let remain=(n.km-effectiveKm())*1000;if(remain<=lead&&!alerted.has(n.id)){alerted.add(n.id);if(navigator.vibrate)navigator.vibrate([120,70,120]);document.getElementById('nextAlert').textContent='Aviso: '+(n.kind==='curve'?n.side+n.num:n.text);}}
 document.getElementById('raceStart').onclick=()=>{race=true;alerted.clear();render();checkAlert()};document.getElementById('raceStop').onclick=()=>{race=false;render()};document.getElementById('simulate').onclick=()=>{let m=Number(document.getElementById('simMeters').value);if(!Number.isFinite(m)||m<0)return;data.simOffset=(data.simOffset||0)+m/1000;save();checkAlert()};
 document.getElementById('renameStage').onclick=()=>{let n=prompt('Nombre del tramo:',data.stage);if(n){data.stage=n;save()}};document.getElementById('saveStageName').onclick=()=>{data.stage=document.getElementById('stageName').value.trim()||'Tramo de prueba';save()};document.getElementById('exportData').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='lluera-'+data.stage.replace(/[^a-z0-9]/gi,'_')+'.json';a.click();URL.revokeObjectURL(a.href)};document.getElementById('importData').onclick=()=>document.getElementById('importFile').click();document.getElementById('importFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.notes)||!Array.isArray(x.anchors))throw Error();data=x;save();alert('Tramo importado.')}catch{alert('Archivo no válido.')}};r.readAsText(f)};document.getElementById('clearData').onclick=()=>{if(confirm('¿Borrar todos los datos guardados de este tramo?')){data=blank();save()}};
 // Grabación audiovisual del reconocimiento: vídeo de cámara + micrófono + superposición GPS.
 const recCanvas=document.getElementById('recordCanvas'),recCtx=recCanvas.getContext('2d'),recVideo=document.getElementById('recordSource');
 function recLabel(){let n=sorted().find(x=>x.km>=effectiveKm());return n?(n.kind==='curve'?n.side+n.num+(n.tags?.length?' + '+n.tags.join(' + '):''):n.text):'SIN NOTA PRÓXIMA'}
 function drawRecordingFrame(ts){if(!recCanvas)return;if(recording&&ts!==undefined&&ts-lastCanvasDrawAt<50){recordRaf=requestAnimationFrame(drawRecordingFrame);return}lastCanvasDrawAt=ts||performance.now();const w=recCanvas.width,h=recCanvas.height;recCtx.fillStyle='#05090d';recCtx.fillRect(0,0,w,h);if(recVideo.readyState>=2){let vw=recVideo.videoWidth||w,vh=recVideo.videoHeight||h;if(vh>vw){/* La cámara entrega imagen vertical: girarla para aprovechar el lienzo horizontal 16:9. */recCtx.save();recCtx.translate(w/2,h/2);recCtx.rotate(Math.PI/2);const scale=Math.max(h/vw,w/vh),dw=vw*scale,dh=vh*scale;recCtx.drawImage(recVideo,-dw/2,-dh/2,dw,dh);recCtx.restore()}else{const scale=Math.max(w/vw,h/vh),dw=vw*scale,dh=vh*scale;recCtx.drawImage(recVideo,(w-dw)/2,(h-dh)/2,dw,dh)}}else{recCtx.fillStyle='#dce7ed';recCtx.font='bold 44px system-ui';recCtx.fillText('LLUERA RALLYE NOTES',50,100);recCtx.font='28px system-ui';recCtx.fillText('Esperando imagen de cámara…',50,155)}
- recCtx.fillStyle='rgba(0,0,0,.72)';recCtx.fillRect(0,0,w,178);recCtx.fillStyle='#fff';recCtx.font='bold 34px system-ui';recCtx.fillText('LLUERA RALLYE TEAM  ·  '+(data.stage||'TRAMO'),34,48);recCtx.font='bold 76px system-ui';recCtx.fillText(fmt(effectiveKm()),34,132);recCtx.font='bold 36px system-ui';let speed=lastPos&&lastPos.speed!=null?Math.round(lastPos.speed*3.6)+' km/h':'-- km/h';recCtx.textAlign='right';recCtx.fillText(speed+'  ·  GPS '+(lastPos?Math.round(lastPos.accuracy)+' m':'--'),w-34,132);recCtx.textAlign='left';recCtx.fillStyle='rgba(0,0,0,.72)';recCtx.fillRect(0,h-100,w,100);recCtx.fillStyle='#8ff0b2';recCtx.font='bold 38px system-ui';recCtx.fillText('PRÓXIMA: '+recLabel(),34,h-38);if(recording){recCtx.fillStyle='#ff4141';recCtx.beginPath();recCtx.arc(w-55,225,13,0,Math.PI*2);recCtx.fill();recCtx.fillStyle='#fff';recCtx.font='bold 26px system-ui';recCtx.textAlign='right';recCtx.fillText('REC',w-82,234);recCtx.textAlign='left'}
+ recCtx.fillStyle='rgba(0,0,0,.72)';recCtx.fillRect(0,0,w,178);recCtx.fillStyle='#fff';recCtx.font='bold 34px system-ui';recCtx.fillText('LLUERA RALLYE TEAM  ·  '+(data.stage||'TRAMO'),34,48);recCtx.font='bold 76px system-ui';recCtx.fillText(fmt(effectiveKm()),34,132);recCtx.font='bold 36px system-ui';let speed=displaySpeedMps!==null?Math.round(displaySpeedMps*3.6)+' km/h':'-- km/h';recCtx.textAlign='right';recCtx.fillText(speed+'  ·  GPS '+(lastPos?Math.round(lastPos.accuracy)+' m':'--'),w-34,132);recCtx.textAlign='left';recCtx.fillStyle='rgba(0,0,0,.72)';recCtx.fillRect(0,h-100,w,100);recCtx.fillStyle='#8ff0b2';recCtx.font='bold 38px system-ui';recCtx.fillText('PRÓXIMA: '+recLabel(),34,h-38);if(recording){recCtx.fillStyle='#ff4141';recCtx.beginPath();recCtx.arc(w-55,225,13,0,Math.PI*2);recCtx.fill();recCtx.fillStyle='#fff';recCtx.font='bold 26px system-ui';recCtx.textAlign='right';recCtx.fillText('REC',w-82,234);recCtx.textAlign='left'}
  if(recording)recordRaf=requestAnimationFrame(drawRecordingFrame);
 }
 function renderMarkers(){let el=document.getElementById('recordMarkers');el.innerHTML=recordMarkers.length?recordMarkers.map((m,i)=>`<div class="note listitem"><div class="grow"><b>${i+1}. ${esc(m.label||'Nota cantada')}</b><div class="dist">${fmt(m.km)} · vídeo ${m.time.toFixed(1)} s</div></div></div>`).join(''):'<p class="hint">Todavía no hay marcas.</p>'}
@@ -271,7 +297,7 @@ function proIdeal(distance){
 }
 function renderPro(){
  const km=proKm(),pos=lastPos;
- const speed=pos&&Number.isFinite(pos.speed)?Math.max(0,pos.speed*3.6):null;
+ const speed=displaySpeedMps!==null?Math.max(0,displaySpeedMps*3.6):null;
  const acc=pos&&Number.isFinite(pos.accuracy)?pos.accuracy:null;
  document.getElementById('proDistance').textContent=fmt(km)+' km';
  document.getElementById('proPartial').textContent=fmt(Math.max(0,km-proState.partialStart));

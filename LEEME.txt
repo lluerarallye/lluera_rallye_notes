@@ -1,11 +1,13 @@
-LLUERA RALLYE TEAM v0.9
+LLUERA RALLYE TEAM v1.1
 
-Mejoras sobre v0.8:
-- La grabación de cámara se genera siempre en formato horizontal 16:9.
-- Si el navegador entrega imagen vertical, se gira 90 grados en el vídeo compuesto para aprovechar el ancho disponible.
-- Se intenta bloquear la pantalla en horizontal mientras se graba (si Android/Chrome lo permite).
-- Se libera el bloqueo al detener la grabación.
+Mejora del registro GPS:
+- Acepta fixes con precisión de 20 m o mejor.
+- Suma desplazamientos pequeños durante movimiento confirmado; ya no exige que cada lectura supere 1 metro.
+- Requiere dos intervalos consecutivos de movimiento para evitar sumar deriva GPS estando parado.
+- Si falta velocidad GPS, estima la velocidad entre posiciones para detectar movimiento.
+- Descarta saltos imposibles y reancla tras huecos largos de señal.
+- Suaviza la velocidad mostrada.
 
-Instalación: sustituir index.html, manifest.webmanifest y sw.js en la raíz del repositorio GitHub Pages.
+Actualizar en GitHub: sustituir index.html, manifest.webmanifest y sw.js por estos archivos y confirmar los cambios. Después cerrar la PWA y abrirla de nuevo; si sigue la versión antigua, borrar los datos/caché del sitio en Chrome.
 
-Pendiente de validar físicamente en el Samsung: orientación real de la cámara, encuadre y permisos de bloqueo de orientación.
+IMPORTANTE: prototipo experimental. No usar en competición sin comparar en carretera con una distancia medida y verificar la precisión del GPS del dispositivo.
