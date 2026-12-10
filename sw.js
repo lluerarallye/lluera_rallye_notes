@@ -1,4 +1,4 @@
-const CACHE="lluera-rallye-team-v17";
+const CACHE="lluera-rallye-team-v20";
 const FILES=["./","./index.html","./manifest.webmanifest"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));
