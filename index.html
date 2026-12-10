@@ -226,7 +226,7 @@ input, select { padding:9px 10px; min-height:40px; font-size:14px; }
    <div id="proPartials" class="hint">Sin parciales registrados.</div>
   </div>
  </div>
- <div id="triptimes" class="regpage">
+ <div id="triptimesContent">
   <div class="card">
    <div class="between"><div><small>LLUERA REGULARITY PRO</small><h2 style="margin:4px 0">Control de tiempos</h2></div><span class="pill" id="proClockState">Detenido</span></div>
    <small>DESVIACIÓN RESPECTO AL TIEMPO IDEAL</small>
@@ -261,7 +261,7 @@ input, select { padding:9px 10px; min-height:40px; font-size:14px; }
    <div class="actions"><button class="primary" id="proClockStart">Iniciar / programar</button><button id="proClockPause">Pausar</button></div>
    <p class="hint" id="proClockMessage">Puedes iniciar manualmente o programar una hora de salida. El cronómetro se detendrá al alcanzar la longitud del tramo seleccionado, si está configurada.</p>
   </div>
- </div>
+
  <div id="regtables" class="regpage hidden">
  <div class="card">
   <div class="between"><div><small>CALCULADORA DE REGULARIDAD</small><h2 style="margin:4px 0">Tablas de regularidad</h2></div><span class="pill ok">Varios tramos</span></div>
@@ -479,7 +479,6 @@ document.querySelectorAll('[data-regtab]').forEach(b=>b.addEventListener('click'
  document.querySelectorAll('[data-regtab]').forEach(x=>x.classList.toggle('active',x===b));
  const tables=b.dataset.regtab==='regtables';
  document.getElementById('tripdistance').classList.toggle('hidden',tables);
- document.getElementById('triptimes').classList.toggle('hidden',tables);
  document.getElementById('regtables').classList.toggle('hidden',!tables);
 }));
 const PRO_KEY='lluera-regularity-pro-v1';
@@ -600,3 +599,11 @@ renderReg();
 
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});buildInputs();render();lastFullRenderNoteId=currentNoteId();checkGpsPermission();
 </script></body></html>
+
+<style>
+/* v2.1: distancia y control de tiempos dentro de una única pantalla Tripmaster */
+#regularityApp #tripdistance { display:block !important; }
+#regularityApp #tripdistance.hidden { display:none !important; }
+#regularityApp #triptimesContent { display:block !important; }
+#regularityApp #triptimesContent .card { margin:4px 0; min-width:0; }
+</style>
