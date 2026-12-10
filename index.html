@@ -7,6 +7,132 @@
 :root{--bg:#101820;--panel:#1b2732;--panel2:#263642;--muted:#a9bac7;--white:#f5f8fa;--green:#42c878;--orange:#ffbd59;--red:#ff6868}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:16px system-ui,-apple-system,Segoe UI,sans-serif}header{position:sticky;top:0;background:#101820ee;backdrop-filter:blur(10px);z-index:5;padding:12px 16px;border-bottom:1px solid #34424c;display:flex;justify-content:space-between;align-items:center}header strong{letter-spacing:1px}small,.muted{color:var(--muted)}main{max-width:760px;margin:auto;padding:14px 14px 100px}.tabs{display:flex;gap:8px;overflow:auto;padding:12px 0}.tab,button,select,input{font:inherit}.tab,button{border:0;border-radius:12px;padding:11px 14px;background:var(--panel2);color:var(--white);font-weight:650}.tab.active,button.primary{background:var(--green);color:#082114}.tab:disabled,button:disabled{opacity:.45}.card{background:var(--panel);border:1px solid #34434e;border-radius:16px;padding:14px;margin:12px 0}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.between{display:flex;justify-content:space-between;align-items:center;gap:10px}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.grid.two{grid-template-columns:repeat(2,1fr)}.grid.three{grid-template-columns:repeat(3,1fr)}button.choice{padding:14px 5px}.choice.selected{outline:2px solid var(--green);background:#294b39}.field{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}.field label{font-size:12px;color:var(--muted)}input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #50616d;background:#0d151c;color:var(--white)}.note{padding:12px;border-radius:12px;background:var(--panel2);margin:7px 0}.note.current{background:#244a35;border:2px solid var(--green);padding:16px}.note .kind{font-size:21px;font-weight:800}.note.current .kind{font-size:27px}.note .dist{font-size:13px;color:var(--muted)}.pill{font-size:11px;border-radius:20px;padding:4px 8px;background:#34434e;color:#dce7ed}.pill.ok{background:#244a35;color:#a8f0c2}.pill.warn{background:#594321;color:#ffdc9c}.hidden{display:none!important}.big{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}.danger{background:#552c32}hr{border:0;border-top:1px solid #34434e;margin:14px 0}.hint{font-size:13px;line-height:1.45;color:var(--muted)}.listitem{display:flex;align-items:center;gap:8px}.listitem .grow{flex:1;min-width:0}.listitem button{padding:8px 10px}.statusdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#73828d;margin-right:6px}.statusdot.on{background:var(--green)}footer{position:fixed;bottom:0;left:0;right:0;background:#101820ee;padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom));border-top:1px solid #34434e;text-align:center;color:var(--muted);font-size:11px}
 .reg-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.reg-table th,.reg-table td{padding:9px 7px;border-bottom:1px solid #34434e;text-align:right}.reg-table th:first-child,.reg-table td:first-child{text-align:left}.reg-table th{color:var(--muted);font-size:12px}.reg-change{display:flex;justify-content:space-between;align-items:center;gap:8px}.reg-gauge-layout{display:flex;align-items:center;gap:10px}.reg-gauge{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 12px}.reg-sidecall{flex:0 0 112px;min-height:84px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 8px;border-radius:14px;background:#263642;border:1px solid #50616d;font-size:clamp(15px,4vw,20px);font-weight:900;letter-spacing:.2px;line-height:1.15}.reg-sidecall.early{color:#a8f0c2;border-color:#42c878;background:#173729}.reg-sidecall.late{color:#ffdfaa;border-color:#ffbd59;background:#49391f}.reg-sidecall.neutral{color:var(--muted)}.reg-gauge svg{width:min(100%,360px);height:auto;overflow:visible}.reg-gauge .gauge-readout{font-size:clamp(28px,8vw,42px);font-weight:850;font-variant-numeric:tabular-nums;line-height:1.1}.reg-gauge .gauge-caption{font-size:13px;color:var(--muted);text-align:center;min-height:20px}.reg-overflow{display:none;margin-top:8px;padding:12px;border-radius:12px;background:#594321;color:#ffdfaa;text-align:center;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}.reg-overflow.show{display:block}.rec-mark{background:#594321;color:#ffdfaa}.rec-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff4d4d;margin-right:6px}
 @media (orientation:landscape) and (min-width:600px){main{max-width:1100px}.racegrid{display:grid;grid-template-columns:1fr 300px;gap:12px}.note.current .kind{font-size:32px}}
+
+/* Reconocimiento: controles principales visibles sin desplazamiento */
+@media (max-width: 700px) {
+  body:has(#recording:not(.hidden)) { overflow:hidden; }
+  #recording.page:not(.hidden) {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr);
+    gap:0;
+    height:calc(100dvh - 118px);
+    min-height:0;
+    overflow:hidden;
+  }
+  #recording.page:not(.hidden) > .card:first-child {
+    min-height:0;
+    height:100%;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    padding:10px;
+    margin:0;
+  }
+  #recording.page:not(.hidden) > .card:first-child h2,
+  #recording.page:not(.hidden) > .card:first-child > p.hint:first-of-type {
+    display:none;
+  }
+  #recording.page:not(.hidden) #recordCanvas {
+    flex:1 1 auto;
+    min-height:0;
+    max-height:34dvh !important;
+    width:auto !important;
+    max-width:100% !important;
+    margin:2px auto !important;
+    aspect-ratio:auto !important;
+    object-fit:contain;
+  }
+  #recording.page:not(.hidden) .actions {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+    margin:4px 0 !important;
+  }
+  #recording.page:not(.hidden) .actions button,
+  #recording.page:not(.hidden) #recordMark {
+    min-height:48px;
+    margin:0 !important;
+    font-size:15px;
+    padding:10px 8px;
+  }
+  #recording.page:not(.hidden) .field {
+    margin:4px 0 0 !important;
+  }
+  #recording.page:not(.hidden) .field label { display:none; }
+  #recording.page:not(.hidden) #recordMarkerText { padding:10px; }
+  #recording.page:not(.hidden) #recordMessage {
+    margin:2px 0 0;
+    font-size:11px;
+    line-height:1.25;
+    max-height:2.5em;
+    overflow:hidden;
+  }
+  #recording.page:not(.hidden) > .card:not(:first-child) { display:none; }
+}
+@media (max-width: 700px) and (max-height: 700px) {
+  #recording.page:not(.hidden) { height:calc(100dvh - 105px); }
+  #recording.page:not(.hidden) #recordCanvas { max-height:27dvh !important; }
+}
+
+/* Diseño compacto común: todas las secciones aprovechan la pantalla */
+html, body { min-height:100%; }
+body { overflow-x:hidden; }
+main { padding:8px 9px calc(78px + env(safe-area-inset-bottom)); }
+header { padding:8px 12px; min-height:54px; }
+.tabs { gap:6px; padding:6px 0; scrollbar-width:none; }
+.tabs::-webkit-scrollbar { display:none; }
+.tab { flex:0 0 auto; padding:9px 11px; font-size:14px; min-height:40px; }
+.card { padding:10px; margin:7px 0; border-radius:13px; }
+.card h2 { font-size:19px; }
+.card h3 { font-size:16px; }
+.hint { font-size:12px; line-height:1.32; margin:5px 0; }
+.row, .between { gap:6px; }
+.actions { gap:6px; }
+button { min-height:42px; padding:9px 10px; font-size:14px; }
+input, select { padding:9px 10px; min-height:40px; font-size:14px; }
+.field { gap:4px; }
+.note { padding:9px; margin:5px 0; }
+.note.current { padding:11px; }
+.big { font-size:clamp(23px,6vw,30px); }
+.grid { gap:5px; }
+.grid.two, .grid.three { gap:6px; }
+.page { min-width:0; }
+.page .card:first-child { margin-top:5px; }
+/* En móvil, los formularios y paneles se distribuyen en columnas compactas. */
+@media (max-width:700px) {
+  main { max-width:none; }
+  .page { display:block; }
+  .page .card { min-width:0; }
+  .page .actions button { min-width:0; }
+  .page .field { min-width:0; }
+  .page .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .page .grid.three { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .page .reg-table { font-size:12px; }
+  .page .reg-table th, .page .reg-table td { padding:6px 4px; }
+  .page .reg-gauge-layout { gap:5px; }
+  .page .reg-sidecall { flex-basis:86px; min-height:72px; padding:6px 4px; font-size:14px; }
+  .page .reg-gauge { padding:4px 2px 6px; }
+  .page .reg-gauge svg { max-height:190px; }
+  .page .reg-gauge .gauge-readout { font-size:30px; }
+  /* Las listas largas se limitan a su propio panel; no desplazan la cabecera ni los controles. */
+  #allNotes, #recordMarkers, #roadbookList, #raceNoteWindow, #noteWindow {
+    max-height:32dvh;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+}
+@media (orientation:landscape) and (max-height:600px) {
+  header { min-height:44px; padding:5px 10px; }
+  main { padding:4px 8px 60px; }
+  .tabs { padding:3px 0; }
+  .card { padding:7px; margin:4px 0; }
+  .hint { font-size:11px; }
+  button, .tab { min-height:36px; padding:6px 9px; }
+  .page .grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+/* Grabación conserva su disposición dedicada, pero comparte el tamaño compacto. */
 </style></head>
 <body>
 <header><div><strong>LLUERA RALLYE TEAM</strong><div><small>Rally · Regularity Pro</small></div></div><span id="gpsBadge" class="pill warn">GPS apagado</span></header>
@@ -273,12 +399,14 @@ function drawRecordingFrame(ts){
  recCtx.fillStyle='#05090d';recCtx.fillRect(0,0,w,h);
  if(recVideo.readyState>=2){
   const vw=recVideo.videoWidth||w,vh=recVideo.videoHeight||h;
-  const targetPortrait=h>w,sourcePortrait=vh>vw,rotate=targetPortrait!==sourcePortrait;
-  recCtx.save();recCtx.translate(w/2,h/2);
-  if(rotate)recCtx.rotate(Math.PI/2);
-  const drawW=rotate?vh:vw,drawH=rotate?vw:vh;
-  const scale=Math.max(w/drawW,h/drawH),dw=drawW*scale,dh=drawH*scale;
-  recCtx.drawImage(recVideo,-dw/2,-dh/2,dw,dh);recCtx.restore();
+  // No aplicar giros manuales: Chrome/Android ya entrega el flujo con la
+  // orientación gestionada por la cámara. Girarlo por la relación de aspecto
+  // provocaba una segunda rotación en algunos Samsung.
+  const scale=Math.max(w/vw,h/vh),dw=vw*scale,dh=vh*scale;
+  recCtx.save();
+  recCtx.translate(w/2,h/2);
+  recCtx.drawImage(recVideo,-dw/2,-dh/2,dw,dh);
+  recCtx.restore();
  }else{recCtx.fillStyle='#dce7ed';recCtx.font=`bold ${Math.round(w*.055)}px system-ui`;recCtx.fillText('LLUERA RALLYE NOTES',w*.05,h*.1);recCtx.font=`${Math.round(w*.035)}px system-ui`;recCtx.fillText('Esperando imagen de cámara…',w*.05,h*.16)}
  const topH=Math.round(h*.22),bottomH=Math.round(h*.14),pad=Math.round(w*.035);
  recCtx.fillStyle='rgba(0,0,0,.72)';recCtx.fillRect(0,0,w,topH);recCtx.fillStyle='#fff';recCtx.textAlign='left';recCtx.font=`bold ${Math.round(w*.035)}px system-ui`;recCtx.fillText('LLUERA RALLYE TEAM · '+(data.stage||'TRAMO'),pad,Math.round(topH*.28));
