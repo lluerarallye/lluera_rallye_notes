@@ -1,0 +1,16 @@
+LLUERA RALLYE NOTES — PROTOTIPO 0.1
+
+CONTENIDO
+- index.html: aplicación de prueba.
+- manifest.webmanifest y sw.js: soporte PWA básico.
+
+CÓMO PROBAR
+1. Publicar esta carpeta en un alojamiento HTTPS (por ejemplo, un hosting estático).
+2. Abrir la dirección HTTPS desde Chrome en Android.
+3. Conceder permiso de ubicación para probar el GPS.
+4. En Chrome, menú ⋮ > Añadir a pantalla de inicio / Instalar aplicación.
+
+La geolocalización y la instalación PWA requieren HTTPS (salvo localhost). Abrir index.html directamente como archivo no permite el GPS en muchos navegadores.
+
+IMPORTANTE
+Este es un prototipo temprano. El cálculo GPS es acumulación de segmentos entre posiciones válidas, con filtrado básico; la corrección global es un desplazamiento, no una calibración multipunto del recorrido. La interpolación roadbook-GPS se realiza con los puntos de calibración introducidos. La alerta es visual/vibratoria y se evalúa al recibir posiciones GPS. No usar en competición real ni como sistema de seguridad hasta realizar pruebas técnicas, validar precisión, suavizado, curvas enlazadas, falsos avisos, permisos, consumo y comportamiento en segundo plano.
