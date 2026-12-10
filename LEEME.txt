@@ -1,16 +1,31 @@
-LLUERA RALLYE NOTES — PROTOTIPO 0.1
+LLUERA RALLYE TEAM — TODO EN UNO — VERSIÓN 0.7
 
-CONTENIDO
-- index.html: aplicación de prueba.
-- manifest.webmanifest y sw.js: soporte PWA básico.
+Esta versión reúne en una sola aplicación:
 
-CÓMO PROBAR
-1. Publicar esta carpeta en un alojamiento HTTPS (por ejemplo, un hosting estático).
-2. Abrir la dirección HTTPS desde Chrome en Android.
-3. Conceder permiso de ubicación para probar el GPS.
-4. En Chrome, menú ⋮ > Añadir a pantalla de inicio / Instalar aplicación.
+MÓDULO RALLY
+- Registro de notas D1-D5 / I1-I5 y referencias adicionales.
+- GPS, puesta a cero y corrección de distancia.
+- Roadbook con puntos de correspondencia e interpolación.
+- Reconocimiento y notas por kilometraje.
+- Grabación de vídeo con cámara trasera y micrófono, overlay de kilometraje GPS, velocidad y precisión, y marcas con instante/km.
+- Modo competición con avance de notas por distancia y avisos visuales/vibratorios.
 
-La geolocalización y la instalación PWA requieren HTTPS (salvo localhost). Abrir index.html directamente como archivo no permite el GPS en muchos navegadores.
+MÓDULO REGULARIDAD
+- Pantalla de distancia: distancia GPS compartida, parcial, velocidad y precisión.
+- Controles de GPS, puesta a cero y parciales.
+- Pantalla de tiempos: tiempo ideal, tiempo real, desviación, media objetivo y media real.
+- Cronómetro manual o salida programada; detención al alcanzar la longitud configurada del tramo.
+- Calculadora de tablas con múltiples tramos, cambios de media e intervalos configurables; exportación CSV.
+
+INSTALACIÓN / ACTUALIZACIÓN
+1. Descomprime el ZIP.
+2. Sube index.html, manifest.webmanifest y sw.js al repositorio GitHub Pages que ya utilizas, reemplazando los tres archivos en la raíz si quieres sustituir la versión anterior.
+3. Abre la URL HTTPS de GitHub Pages en Chrome Android.
+4. Si aparece la versión anterior, cierra la PWA/Chrome y vuelve a abrir; si persiste, borra los datos del sitio o espera a que se actualice la caché del service worker.
 
 IMPORTANTE
-Este es un prototipo temprano. El cálculo GPS es acumulación de segmentos entre posiciones válidas, con filtrado básico; la corrección global es un desplazamiento, no una calibración multipunto del recorrido. La interpolación roadbook-GPS se realiza con los puntos de calibración introducidos. La alerta es visual/vibratoria y se evalúa al recibir posiciones GPS. No usar en competición real ni como sistema de seguridad hasta realizar pruebas técnicas, validar precisión, suavizado, curvas enlazadas, falsos avisos, permisos, consumo y comportamiento en segundo plano.
+- La grabación de vídeo requiere HTTPS y permisos de cámara y micrófono. Está pensada para que la use el copiloto durante el reconocimiento, nunca el conductor.
+- El GPS móvil es orientativo y puede sufrir deriva y saltos. El modo regularidad de esta versión es experimental.
+- El cronómetro programado requiere que la aplicación permanezca abierta y el dispositivo no suspenda el navegador; no se garantiza funcionamiento en segundo plano.
+- No utilizar en competición real hasta validar distancias, tiempos, GPS y grabación en pruebas controladas contra un equipo de referencia.
+- La conexión Rabbit PRO todavía no está integrada; se mantiene como trabajo futuro.
