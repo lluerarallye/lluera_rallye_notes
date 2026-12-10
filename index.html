@@ -5,7 +5,7 @@
 <title>Lluera Rallye Team</title><link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{--bg:#101820;--panel:#1b2732;--panel2:#263642;--muted:#a9bac7;--white:#f5f8fa;--green:#42c878;--orange:#ffbd59;--red:#ff6868}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:16px system-ui,-apple-system,Segoe UI,sans-serif}header{position:sticky;top:0;background:#101820ee;backdrop-filter:blur(10px);z-index:5;padding:12px 16px;border-bottom:1px solid #34424c;display:flex;justify-content:space-between;align-items:center}header strong{letter-spacing:1px}small,.muted{color:var(--muted)}main{max-width:760px;margin:auto;padding:14px 14px 100px}.tabs{display:flex;gap:8px;overflow:auto;padding:12px 0}.tab,button,select,input{font:inherit}.tab,button{border:0;border-radius:12px;padding:11px 14px;background:var(--panel2);color:var(--white);font-weight:650}.tab.active,button.primary{background:var(--green);color:#082114}.tab:disabled,button:disabled{opacity:.45}.card{background:var(--panel);border:1px solid #34434e;border-radius:16px;padding:14px;margin:12px 0}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.between{display:flex;justify-content:space-between;align-items:center;gap:10px}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.grid.two{grid-template-columns:repeat(2,1fr)}.grid.three{grid-template-columns:repeat(3,1fr)}button.choice{padding:14px 5px}.choice.selected{outline:2px solid var(--green);background:#294b39}.field{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}.field label{font-size:12px;color:var(--muted)}input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #50616d;background:#0d151c;color:var(--white)}.note{padding:12px;border-radius:12px;background:var(--panel2);margin:7px 0}.note.current{background:#244a35;border:2px solid var(--green);padding:16px}.note .kind{font-size:21px;font-weight:800}.note.current .kind{font-size:27px}.note .dist{font-size:13px;color:var(--muted)}.pill{font-size:11px;border-radius:20px;padding:4px 8px;background:#34434e;color:#dce7ed}.pill.ok{background:#244a35;color:#a8f0c2}.pill.warn{background:#594321;color:#ffdc9c}.hidden{display:none!important}.big{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}.danger{background:#552c32}hr{border:0;border-top:1px solid #34434e;margin:14px 0}.hint{font-size:13px;line-height:1.45;color:var(--muted)}.listitem{display:flex;align-items:center;gap:8px}.listitem .grow{flex:1;min-width:0}.listitem button{padding:8px 10px}.statusdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#73828d;margin-right:6px}.statusdot.on{background:var(--green)}footer{position:fixed;bottom:0;left:0;right:0;background:#101820ee;padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom));border-top:1px solid #34434e;text-align:center;color:var(--muted);font-size:11px}
-.reg-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.reg-table th,.reg-table td{padding:9px 7px;border-bottom:1px solid #34434e;text-align:right}.reg-table th:first-child,.reg-table td:first-child{text-align:left}.reg-table th{color:var(--muted);font-size:12px}.reg-change{display:flex;justify-content:space-between;align-items:center;gap:8px}.rec-mark{background:#594321;color:#ffdfaa}.rec-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff4d4d;margin-right:6px}
+.reg-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.reg-table th,.reg-table td{padding:9px 7px;border-bottom:1px solid #34434e;text-align:right}.reg-table th:first-child,.reg-table td:first-child{text-align:left}.reg-table th{color:var(--muted);font-size:12px}.reg-change{display:flex;justify-content:space-between;align-items:center;gap:8px}.reg-gauge-layout{display:flex;align-items:center;gap:10px}.reg-gauge{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 12px}.reg-sidecall{flex:0 0 112px;min-height:84px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 8px;border-radius:14px;background:#263642;border:1px solid #50616d;font-size:clamp(15px,4vw,20px);font-weight:900;letter-spacing:.2px;line-height:1.15}.reg-sidecall.early{color:#a8f0c2;border-color:#42c878;background:#173729}.reg-sidecall.late{color:#ffdfaa;border-color:#ffbd59;background:#49391f}.reg-sidecall.neutral{color:var(--muted)}.reg-gauge svg{width:min(100%,360px);height:auto;overflow:visible}.reg-gauge .gauge-readout{font-size:clamp(28px,8vw,42px);font-weight:850;font-variant-numeric:tabular-nums;line-height:1.1}.reg-gauge .gauge-caption{font-size:13px;color:var(--muted);text-align:center;min-height:20px}.reg-overflow{display:none;margin-top:8px;padding:12px;border-radius:12px;background:#594321;color:#ffdfaa;text-align:center;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}.reg-overflow.show{display:block}.rec-mark{background:#594321;color:#ffdfaa}.rec-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff4d4d;margin-right:6px}
 @media (orientation:landscape) and (min-width:600px){main{max-width:1100px}.racegrid{display:grid;grid-template-columns:1fr 300px;gap:12px}.note.current .kind{font-size:32px}}
 </style></head>
 <body>
@@ -32,7 +32,7 @@
 <section id="recording" class="page hidden">
  <div class="card"><h2 style="margin-top:0">Grabar reconocimiento en vídeo</h2><p class="hint">Graba la carretera con la distancia GPS superpuesta en el vídeo. El micrófono del móvil recogerá la voz de Nico: puede cantar las notas mientras se graba. El botón «Marcar nota» guarda el instante y el kilometraje para localizarlo después.</p>
  <div class="row"><span class="pill" id="recGpsStatus">GPS: sin comprobar</span><span class="pill" id="recStatus">Grabación detenida</span></div>
- <canvas id="recordCanvas" width="1280" height="720" style="display:block;width:100%;margin-top:12px;border-radius:12px;background:#05090d;aspect-ratio:16/9;object-fit:cover;max-height:70vh"></canvas>
+ <canvas id="recordCanvas" width="720" height="1280" style="display:block;width:100%;max-width:520px;margin:12px auto 0;border-radius:12px;background:#05090d;aspect-ratio:9/16;object-fit:contain;max-height:70vh"></canvas>
  <video id="recordSource" playsinline muted style="display:none"></video>
  <div class="actions" style="margin-top:12px"><button class="primary" id="recordStart">Activar cámara y grabar</button><button id="recordStop" disabled>Detener y guardar vídeo</button></div>
  <div class="field" style="margin-top:12px"><label>Etiqueta opcional para la próxima nota</label><input id="recordMarkerText" placeholder="Ej. D3 rasante, puente, peligro"></div>
@@ -73,7 +73,25 @@
  <div id="triptimes" class="regpage hidden">
   <div class="card">
    <div class="between"><div><small>LLUERA REGULARITY PRO</small><h2 style="margin:4px 0">Control de tiempos</h2></div><span class="pill" id="proClockState">Detenido</span></div>
-   <small>DESVIACIÓN RESPECTO AL TIEMPO IDEAL</small><div class="big" id="proDelta">±00:00</div><div class="hint" id="proDeltaLabel">Esperando inicio de tramo</div>
+   <small>DESVIACIÓN RESPECTO AL TIEMPO IDEAL</small>
+   <div class="reg-gauge-layout">
+   <div class="reg-gauge">
+    <svg viewBox="0 0 320 190" role="img" aria-label="Indicador de adelanto o retraso de menos dos a más dos segundos">
+     <path d="M45 150 A115 115 0 0 1 275 150" fill="none" stroke="#52636f" stroke-width="15" stroke-linecap="round"/>
+     <path d="M45 150 A115 115 0 0 1 160 35" fill="none" stroke="#42c878" stroke-width="5" stroke-linecap="round"/>
+     <path d="M160 35 A115 115 0 0 1 275 150" fill="none" stroke="#ffbd59" stroke-width="5" stroke-linecap="round"/>
+     <g stroke="#dce7ed" stroke-width="3"><path d="M45 150l13 -4"/><path d="M73 72l11 9"/><path d="M160 35v15"/><path d="M247 72l-11 9"/><path d="M275 150l-13 -4"/></g>
+     <g fill="#dce7ed" font-size="14" font-weight="700" text-anchor="middle"><text x="42" y="174">−2</text><text x="160" y="22">0</text><text x="278" y="174">+2</text></g>
+     <g id="proGaugeNeedle" transform="rotate(0 160 150)"><path d="M160 150 L160 53" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/><circle cx="160" cy="150" r="11" fill="#42c878" stroke="#fff" stroke-width="3"/></g>
+    </svg>
+    <div class="gauge-readout" id="proGaugeReadout">±0,0 s</div>
+    <div class="gauge-caption" id="proGaugeCaption">En tiempo teórico</div>
+   </div>
+   <div id="proRegularityCall" class="reg-sidecall neutral" aria-live="polite">EN TIEMPO</div>
+   </div>
+   <div id="proDeltaOverflow" class="reg-overflow"></div>
+   <div class="hint" id="proDeltaLabel">Esperando inicio de tramo</div>
+   <div id="proDelta" class="hidden">±00:00</div>
    <div class="grid two" style="margin-top:10px">
     <div class="note"><small>TIEMPO IDEAL</small><div class="big" id="proIdeal">00:00:00</div></div>
     <div class="note"><small>TIEMPO REAL</small><div class="big" id="proReal">00:00:00</div></div>
@@ -247,8 +265,27 @@ document.getElementById('renameStage').onclick=()=>{let n=prompt('Nombre del tra
 // Grabación audiovisual del reconocimiento: vídeo de cámara + micrófono + superposición GPS.
 const recCanvas=document.getElementById('recordCanvas'),recCtx=recCanvas.getContext('2d'),recVideo=document.getElementById('recordSource');
 function recLabel(){let n=sorted().find(x=>x.km>=effectiveKm());return n?(n.kind==='curve'?n.side+n.num+(n.tags?.length?' + '+n.tags.join(' + '):''):n.text):'SIN NOTA PRÓXIMA'}
-function drawRecordingFrame(ts){if(!recCanvas)return;if(recording&&ts!==undefined&&ts-lastCanvasDrawAt<50){recordRaf=requestAnimationFrame(drawRecordingFrame);return}lastCanvasDrawAt=ts||performance.now();const w=recCanvas.width,h=recCanvas.height;recCtx.fillStyle='#05090d';recCtx.fillRect(0,0,w,h);if(recVideo.readyState>=2){let vw=recVideo.videoWidth||w,vh=recVideo.videoHeight||h;if(vh>vw){/* La cámara entrega imagen vertical: girarla para aprovechar el lienzo horizontal 16:9. */recCtx.save();recCtx.translate(w/2,h/2);recCtx.rotate(Math.PI/2);const scale=Math.max(h/vw,w/vh),dw=vw*scale,dh=vh*scale;recCtx.drawImage(recVideo,-dw/2,-dh/2,dw,dh);recCtx.restore()}else{const scale=Math.max(w/vw,h/vh),dw=vw*scale,dh=vh*scale;recCtx.drawImage(recVideo,(w-dw)/2,(h-dh)/2,dw,dh)}}else{recCtx.fillStyle='#dce7ed';recCtx.font='bold 44px system-ui';recCtx.fillText('LLUERA RALLYE NOTES',50,100);recCtx.font='28px system-ui';recCtx.fillText('Esperando imagen de cámara…',50,155)}
- recCtx.fillStyle='rgba(0,0,0,.72)';recCtx.fillRect(0,0,w,178);recCtx.fillStyle='#fff';recCtx.font='bold 34px system-ui';recCtx.fillText('LLUERA RALLYE TEAM  ·  '+(data.stage||'TRAMO'),34,48);recCtx.font='bold 76px system-ui';recCtx.fillText(fmt(effectiveKm()),34,132);recCtx.font='bold 36px system-ui';let speed=displaySpeedMps!==null?Math.round(displaySpeedMps*3.6)+' km/h':'-- km/h';recCtx.textAlign='right';recCtx.fillText(speed+'  ·  GPS '+(lastPos?Math.round(lastPos.accuracy)+' m':'--'),w-34,132);recCtx.textAlign='left';recCtx.fillStyle='rgba(0,0,0,.72)';recCtx.fillRect(0,h-100,w,100);recCtx.fillStyle='#8ff0b2';recCtx.font='bold 38px system-ui';recCtx.fillText('PRÓXIMA: '+recLabel(),34,h-38);if(recording){recCtx.fillStyle='#ff4141';recCtx.beginPath();recCtx.arc(w-55,225,13,0,Math.PI*2);recCtx.fill();recCtx.fillStyle='#fff';recCtx.font='bold 26px system-ui';recCtx.textAlign='right';recCtx.fillText('REC',w-82,234);recCtx.textAlign='left'}
+function drawRecordingFrame(ts){
+ if(!recCanvas)return;
+ if(recording&&ts!==undefined&&ts-lastCanvasDrawAt<50){recordRaf=requestAnimationFrame(drawRecordingFrame);return}
+ lastCanvasDrawAt=ts||performance.now();
+ const w=recCanvas.width,h=recCanvas.height;
+ recCtx.fillStyle='#05090d';recCtx.fillRect(0,0,w,h);
+ if(recVideo.readyState>=2){
+  const vw=recVideo.videoWidth||w,vh=recVideo.videoHeight||h;
+  const targetPortrait=h>w,sourcePortrait=vh>vw,rotate=targetPortrait!==sourcePortrait;
+  recCtx.save();recCtx.translate(w/2,h/2);
+  if(rotate)recCtx.rotate(Math.PI/2);
+  const drawW=rotate?vh:vw,drawH=rotate?vw:vh;
+  const scale=Math.max(w/drawW,h/drawH),dw=drawW*scale,dh=drawH*scale;
+  recCtx.drawImage(recVideo,-dw/2,-dh/2,dw,dh);recCtx.restore();
+ }else{recCtx.fillStyle='#dce7ed';recCtx.font=`bold ${Math.round(w*.055)}px system-ui`;recCtx.fillText('LLUERA RALLYE NOTES',w*.05,h*.1);recCtx.font=`${Math.round(w*.035)}px system-ui`;recCtx.fillText('Esperando imagen de cámara…',w*.05,h*.16)}
+ const topH=Math.round(h*.22),bottomH=Math.round(h*.14),pad=Math.round(w*.035);
+ recCtx.fillStyle='rgba(0,0,0,.72)';recCtx.fillRect(0,0,w,topH);recCtx.fillStyle='#fff';recCtx.textAlign='left';recCtx.font=`bold ${Math.round(w*.035)}px system-ui`;recCtx.fillText('LLUERA RALLYE TEAM · '+(data.stage||'TRAMO'),pad,Math.round(topH*.28));
+ recCtx.font=`bold ${Math.round(w*.075)}px system-ui`;recCtx.fillText(fmt(effectiveKm()),pad,Math.round(topH*.78));
+ recCtx.font=`bold ${Math.round(w*.035)}px system-ui`;let speed=displaySpeedMps!==null?Math.round(displaySpeedMps*3.6)+' km/h':'-- km/h';recCtx.textAlign='right';recCtx.fillText(speed+' · GPS '+(lastPos?Math.round(lastPos.accuracy)+' m':'--'),w-pad,Math.round(topH*.78));
+ recCtx.textAlign='left';recCtx.fillStyle='rgba(0,0,0,.76)';recCtx.fillRect(0,h-bottomH,w,bottomH);recCtx.fillStyle='#8ff0b2';recCtx.font=`bold ${Math.round(w*.04)}px system-ui`;recCtx.fillText('PRÓXIMA: '+recLabel(),pad,h-Math.round(bottomH*.35));
+ if(recording){recCtx.fillStyle='#ff4141';recCtx.beginPath();recCtx.arc(w-pad,topH+25,Math.max(8,w*.012),0,Math.PI*2);recCtx.fill();recCtx.fillStyle='#fff';recCtx.font=`bold ${Math.round(w*.025)}px system-ui`;recCtx.textAlign='right';recCtx.fillText('REC',w-pad*2,topH+34);recCtx.textAlign='left'}
  if(recording)recordRaf=requestAnimationFrame(drawRecordingFrame);
 }
 function renderMarkers(){let el=document.getElementById('recordMarkers');el.innerHTML=recordMarkers.length?recordMarkers.map((m,i)=>`<div class="note listitem"><div class="grow"><b>${i+1}. ${esc(m.label||'Nota cantada')}</b><div class="dist">${fmt(m.km)} · vídeo ${m.time.toFixed(1)} s</div></div></div>`).join(''):'<p class="hint">Todavía no hay marcas.</p>'}
@@ -257,10 +294,10 @@ document.getElementById('recordStart').onclick=async()=>{
  if(watchId===null||!lastPos){document.getElementById('recordMessage').textContent='Primero ve a Tramo, pulsa Iniciar GPS y espera a recibir una posición. Después vuelve aquí.';return}
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder||!recCanvas.captureStream){document.getElementById('recordMessage').textContent='Este navegador no ofrece grabación de cámara compatible. Actualiza Chrome en Android.';return}
  try{
-  try{if(screen.orientation?.lock)await screen.orientation.lock('landscape')}catch(e){}
-  cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:960},height:{ideal:540},frameRate:{ideal:24,max:24}},audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const portrait=window.matchMedia('(orientation: portrait)').matches;
+  recCanvas.width=portrait?720:1280;recCanvas.height=portrait?1280:720;recCanvas.style.aspectRatio=portrait?'9 / 16':'16 / 9';
+  cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:portrait?720:960},height:{ideal:portrait?1280:540},frameRate:{ideal:24,max:24}},audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
   recVideo.srcObject=cameraStream;await recVideo.play();
-  recCanvas.width=960;recCanvas.height=540;
   drawRecordingFrame();canvasStream=recCanvas.captureStream(20);cameraStream.getAudioTracks().forEach(t=>canvasStream.addTrack(t));
   let mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
   mediaRecorder=new MediaRecorder(canvasStream,mime?{mimeType:mime}:undefined);recordChunks=[];recordMarkers=[];data.recordMarkers=recordMarkers;save();renderMarkers();recordStartedAt=Date.now();
@@ -270,7 +307,7 @@ document.getElementById('recordStart').onclick=async()=>{
  }catch(err){document.getElementById('recordMessage').textContent='No se pudo iniciar cámara/micrófono: '+(err.name==='NotAllowedError'?'permiso denegado. Permite Cámara y Micrófono para Chrome.':err.message||err.name);if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}
 };
 document.getElementById('recordMark').onclick=()=>{if(!recording)return;let label=document.getElementById('recordMarkerText').value.trim();let m={km:effectiveKm(),time:(Date.now()-recordStartedAt)/1000,label};recordMarkers.push(m);data.recordMarkers=recordMarkers;save();renderMarkers();document.getElementById('recordMarkerText').value='';document.getElementById('recordMessage').textContent='Marca guardada en '+fmt(m.km)+'. Canta ahora la nota para que quede registrada en el audio.';};
-document.getElementById('recordStop').onclick=()=>{if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop();recording=false;cancelAnimationFrame(recordRaf);if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());if(canvasStream)canvasStream.getTracks().forEach(t=>t.stop());cameraStream=null;canvasStream=null;try{if(screen.orientation?.unlock)screen.orientation.unlock()}catch(e){}document.getElementById('recordStart').disabled=false;document.getElementById('recordStop').disabled=true;document.getElementById('recordMark').disabled=true;document.getElementById('recStatus').textContent='Grabación detenida';document.getElementById('recStatus').className='pill warn';drawRecordingFrame()};
+document.getElementById('recordStop').onclick=()=>{if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop();recording=false;cancelAnimationFrame(recordRaf);if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());if(canvasStream)canvasStream.getTracks().forEach(t=>t.stop());cameraStream=null;canvasStream=null;document.getElementById('recordStart').disabled=false;document.getElementById('recordStop').disabled=true;document.getElementById('recordMark').disabled=true;document.getElementById('recStatus').textContent='Grabación detenida';document.getElementById('recStatus').className='pill warn';drawRecordingFrame()};
 document.getElementById('exportMarkers').onclick=()=>{if(!recordMarkers.length){alert('Todavía no hay marcas que exportar.');return}let text='Lluera Rallye Notes - Marcas de vídeo\nTramo: '+data.stage+'\n\n'+recordMarkers.map((m,i)=>(i+1)+'. '+fmt(m.km)+' | vídeo '+m.time.toFixed(1)+' s | '+(m.label||'Nota cantada')).join('\n');let blob=new Blob([text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='marcas-'+(data.stage||'tramo').replace(/[^a-z0-9_-]/gi,'_')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)};
 function updateRecGps(){updateLiveDisplays()}
 setInterval(updateRecGps,250);
@@ -312,7 +349,20 @@ function renderPro(){
  document.getElementById('proReal').textContent=proFmtTime(elapsed);
  document.getElementById('proIdeal').textContent=proFmtTime(ideal);
  document.getElementById('proDelta').textContent=proSigned(delta);
- document.getElementById('proDeltaLabel').textContent=!proState.clockRunning&&!proState.clockStart?'Esperando inicio de tramo':delta>1?'Retraso respecto al ideal':delta< -1?'Adelanto respecto al ideal':'En tiempo teórico';
+ const gaugeAngle=Math.max(-2,Math.min(2,delta))*45;
+ document.getElementById('proGaugeNeedle').setAttribute('transform','rotate('+gaugeAngle+' 160 150)');
+ const signedSeconds=(delta>0?'+':delta<0?'−':'±')+Math.abs(delta).toFixed(1).replace('.',',')+' s';
+ document.getElementById('proGaugeReadout').textContent=signedSeconds;
+ const waiting=!proState.clockRunning&&!proState.clockStart;
+ const gaugeCaption=waiting?'Esperando inicio de tramo':delta>0.15?'RETRASADO':delta< -0.15?'ADELANTADO':'EN TIEMPO';
+ document.getElementById('proGaugeCaption').textContent=gaugeCaption;
+ const sideCall=document.getElementById('proRegularityCall');
+ sideCall.textContent=waiting?'PREPARADO':delta< -0.15?'Suave ho!':delta>0.15?'Dai ho!':'Ahí ho!';
+ sideCall.className='reg-sidecall '+(waiting||Math.abs(delta)<=0.15?'neutral':delta<0?'early':'late');
+ const overflow=document.getElementById('proDeltaOverflow');
+ if(!waiting&&Math.abs(delta)>2){overflow.textContent=(delta>0?'RETRASO: ':'ADELANTO: ')+proSigned(delta)+' · fuera de escala';overflow.classList.add('show')}
+ else{overflow.textContent='';overflow.classList.remove('show')}
+ document.getElementById('proDeltaLabel').textContent=waiting?'Inicia el cronómetro para activar el indicador':delta>0?'La aguja se desplaza a la derecha cuando acumulas retraso':delta<0?'La aguja se desplaza a la izquierda cuando acumulas adelanto':'Vas dentro de la tolerancia de ±2 segundos';
  document.getElementById('proAvgReal').textContent=elapsed>0?(km/elapsed*3600).toFixed(1):'--';
  document.getElementById('proClockState').textContent=proState.clockRunning?'En marcha':proState.clockStart?'Pausado':'Detenido';
  document.getElementById('proPartials').innerHTML=proState.partials.length?proState.partials.slice().reverse().map((p,i)=>`<div class="note">Parcial ${proState.partials.length-i}: km ${fmt(p.km)} · ${fmt(p.partial)} km · ${proFmtTime(p.elapsed)}</div>`).join(''):'Sin parciales registrados.';
@@ -332,7 +382,7 @@ function proTick(){
  if(proState.scheduled&&Date.now()>=proState.scheduled){proState.clockStart=proState.scheduled;proState.clockRunning=true;proState.scheduled=null;savePro();document.getElementById('proClockMessage').textContent='Hora de salida alcanzada: cronómetro iniciado.'}
  renderPro();
 }
-setInterval(proTick,1000);
+setInterval(proTick,250);
 
 // Selector principal: separa los módulos Rally y Regularidad.
 const rallyApp=document.getElementById('rallyApp'),regularityApp=document.getElementById('regularityApp');

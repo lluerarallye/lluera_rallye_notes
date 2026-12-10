@@ -1,13 +1,22 @@
-LLUERA RALLYE TEAM v1.1
+LLUERA RALLYE TEAM v1.2
 
-Mejora del registro GPS:
-- Acepta fixes con precisión de 20 m o mejor.
-- Suma desplazamientos pequeños durante movimiento confirmado; ya no exige que cada lectura supere 1 metro.
-- Requiere dos intervalos consecutivos de movimiento para evitar sumar deriva GPS estando parado.
-- Si falta velocidad GPS, estima la velocidad entre posiciones para detectar movimiento.
-- Descarta saltos imposibles y reancla tras huecos largos de señal.
-- Suaviza la velocidad mostrada.
+Cambios de cámara:
+- La grabación respeta la orientación del móvil al iniciar: vertical produce vídeo vertical; horizontal produce vídeo horizontal.
+- No bloquea ni fuerza la orientación de la pantalla.
+- Ajusta el lienzo y la orientación de la imagen de cámara para evitar que el vídeo quede girado.
 
-Actualizar en GitHub: sustituir index.html, manifest.webmanifest y sw.js por estos archivos y confirmar los cambios. Después cerrar la PWA y abrirla de nuevo; si sigue la versión antigua, borrar los datos/caché del sitio en Chrome.
+Cambios de Regularity Pro:
+- Nuevo indicador tipo Rabbit para la desviación respecto al tiempo ideal.
+- Cero en el centro; adelantado hacia la izquierda y retrasado hacia la derecha.
+- Escala de -2 a +2 segundos.
+- Si la desviación supera 2 segundos, se muestra el valor real en un aviso numérico fuera de escala.
+- Actualización del indicador cada 250 ms.
 
-IMPORTANTE: prototipo experimental. No usar en competición sin comparar en carretera con una distancia medida y verificar la precisión del GPS del dispositivo.
+Actualizar en GitHub: sustituir index.html, manifest.webmanifest y sw.js por estos archivos y confirmar los cambios. Después cerrar y volver a abrir la PWA. Si no carga la nueva versión, borrar los datos/caché del sitio en Chrome.
+
+IMPORTANTE: los cambios están comprobados sintácticamente, pero no se han probado en el teléfono ni en movimiento real. Antes de usarlo en un rally, comprobar orientación de vídeo en vertical y horizontal, y comparar la regularidad con una tabla/cronometraje conocido. El indicador depende del GPS, la distancia acumulada y el cronómetro; no es un Rabbit homologado ni sustituye un instrumento validado.
+
+
+Versión 1.3: añadido indicador lateral de instrucciones: “Suave ho!” cuando hay adelanto y “Dai ho!” cuando hay retraso. En tiempo muestra “EN TIEMPO”.
+
+Versión 1.4: cuando la desviación está dentro de la tolerancia de ±0,15 s, la indicación lateral muestra “Ahí ho!” en lugar de “EN TIEMPO”. Se actualiza la caché del service worker.
