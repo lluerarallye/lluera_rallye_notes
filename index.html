@@ -264,7 +264,7 @@ main{width:100%;max-width:none;flex:1;min-height:0;height:auto;display:flex;flex
 <script>
 'use strict';
 const $=id=>document.getElementById(id);const STORE='lluera-notes-manual-v24';
-let mediaStream=null,mediaRecorder=null,videoParts=[],videoBlob=null,videoUrl=null,gpsWatch=null,currentFix=null,lastFix=null,distanceM=0,track=[],notes=[],recordStart=0,recording=false,wakeLock=null,lastPersist=0;
+let mediaStream=null,mediaRecorder=null,compositeCanvas=null,compositeCtx=null,compositeRaf=0,compositeStream=null,videoParts=[],videoBlob=null,videoUrl=null,gpsWatch=null,currentFix=null,lastFix=null,distanceM=0,track=[],notes=[],recordStart=0,recording=false,wakeLock=null,lastPersist=0;
 function safeText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function selectedReference(){const v=$('noteTag').value;return v==='__OTHER__'?$('noteTagOther').value.trim():v;}
 function updateManualFields(){const straight=$('noteDir').value==='R';$('noteCurve').disabled=straight;$('noteCurve').style.opacity=straight?'.4':'1';$('noteTagOther').style.display=$('noteTag').value==='__OTHER__'?'block':'none';}
@@ -278,14 +278,57 @@ function updateGpsUI(){const f=currentFix; $('distanceNow').textContent=fmtKm(di
 function persist(){try{localStorage.setItem(STORE,JSON.stringify({track,notes,distanceM,recordStart,stage:$('stageName').value||''}));}catch(e){setStatus('No se pudo guardar todo el recorrido en el almacenamiento del navegador. Descarga el vídeo y evita cerrar la app.');}}
 function restore(){try{let raw=localStorage.getItem(STORE),d=raw?JSON.parse(raw):null;if(!d){const oldTrack=JSON.parse(localStorage.getItem('lluera-v7-track')||'[]'),oldNotes=JSON.parse(localStorage.getItem('lluera-v7-notes')||'[]');d={track:oldTrack,notes:oldNotes.map(n=>({...n,tag:Array.isArray(n.tags)?n.tags.join(', '):(n.tag||'')})),distanceM:oldTrack.length?Number(oldTrack[oldTrack.length-1].km)*1000:0,recordStart:0};}track=Array.isArray(d.track)?d.track:[];notes=Array.isArray(d.notes)?d.notes:[];distanceM=Number(d.distanceM)||0;recordStart=Number(d.recordStart)||0;$('stageName').value=d.stage||'';}catch(e){track=[];notes=[];distanceM=0;recordStart=0;}renderNotes();updateGpsUI();}
 function startGps(){if(!navigator.geolocation){setStatus('Este navegador no ofrece geolocalización.');return}if(gpsWatch!==null)return;gpsWatch=navigator.geolocation.watchPosition(p=>{const c=p.coords,fix={lat:c.latitude,lon:c.longitude,acc:c.accuracy,speed:c.speed,ts:p.timestamp};currentFix=fix;
- // Aceptar solo posiciones recientes y con precisión razonable para acumular distancia.
- if(Number.isFinite(fix.acc)&&fix.acc<=35){if(lastFix){const dt=(fix.ts-lastFix.ts)/1000,d=hav(lastFix,fix),reported=fix.speed!=null&&Number.isFinite(fix.speed)?fix.speed:d/Math.max(dt,0.1);const maxAllowed=fix.speed!=null&&Number.isFinite(fix.speed)?Math.max(8,fix.speed*dt*2.5+3):Math.max(12,45*dt);const plausible=dt>0&&dt<=20&&d>=Math.max(0.8,(lastFix.acc+fix.acc)*0.12)&&d<=maxAllowed&&reported<=65;if(plausible)distanceM+=d;}
-  lastFix=fix;const point={lat:fix.lat,lon:fix.lon,acc:fix.acc,speed:fix.speed,ts:fix.ts,km:distanceM/1000};if(!track.length||fix.ts-track[track.length-1].ts>=500)track.push(point);
- }updateGpsUI();if(recording&&Date.now()-lastPersist>15000){lastPersist=Date.now();persist();}
-},err=>{$('gpsStatus').textContent='GPS sin señal';$('liveCoords').textContent='GPS sin señal: '+err.message;setStatus('El GPS ha perdido señal. La grabación de vídeo y audio continúa.');},{enableHighAccuracy:true,maximumAge:1000,timeout:20000});}
+ // Filtro tolerante: no exige saltos grandes ligados a la precisión GPS.
+ if(Number.isFinite(fix.acc)&&fix.acc<=50){
+   if(lastFix){
+     const dt=(fix.ts-lastFix.ts)/1000,d=hav(lastFix,fix);
+     if(dt>0&&dt<=30&&Number.isFinite(d)){
+       const measured=d/dt;
+       const reported=Number.isFinite(fix.speed)&&fix.speed>=0?fix.speed:measured;
+       const noiseFloor=Math.max(1.2,Math.min(3.5,(lastFix.acc+fix.acc)*0.05));
+       const plausible=measured<=70&&reported<=70;
+       if(plausible&&d>noiseFloor)distanceM+=d;
+     }
+   }
+   lastFix=fix;
+   const point={lat:fix.lat,lon:fix.lon,acc:fix.acc,speed:fix.speed,ts:fix.ts,km:distanceM/1000};
+   if(!track.length||fix.ts-track[track.length-1].ts>=500)track.push(point);
+ } else { lastFix=null; }
+ updateGpsUI();if(recording&&Date.now()-lastPersist>5000){lastPersist=Date.now();persist();}
+},err=>{$('gpsStatus').textContent='GPS sin señal';$('liveCoords').textContent='GPS sin señal: '+err.message;setStatus('El GPS ha perdido señal. La grabación de vídeo y audio continúa.');},{enableHighAccuracy:true,maximumAge:0,timeout:20000});}
 function stopGps(){if(gpsWatch!==null){navigator.geolocation.clearWatch(gpsWatch);gpsWatch=null;}$('gpsStatus').textContent='GPS detenido';}
 async function prepare(){try{if(!navigator.mediaDevices?.getUserMedia)throw new Error('El navegador no permite cámara/micrófono. Abre la app desde HTTPS en Chrome.');if(mediaStream)mediaStream.getTracks().forEach(t=>t.stop());mediaStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},aspectRatio:{ideal:16/9},frameRate:{ideal:30,max:30}},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});const v=$('preview');v.srcObject=mediaStream;await v.play();if(!v.videoWidth)throw new Error('La cámara no ha entregado imagen.');startGps();$('start').disabled=false;$('prepare').disabled=true;setStatus('Cámara y micrófono preparados. Espera a que el GPS consiga precisión.');$('recordingState').textContent='Preparado';}catch(e){setStatus('No se pudo preparar: '+e.message);$('prepare').disabled=false;$('start').disabled=true;}}
-async function startRecording(){if(recording)return;if(!mediaStream||mediaStream.getVideoTracks().every(t=>t.readyState!=='live')){setStatus('Prepara la cámara antes de grabar.');return;}if(!mediaStream.getAudioTracks().some(t=>t.readyState==='live')){setStatus('El micrófono no está activo. Vuelve a preparar cámara y micrófono.');return;}const candidates=['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm'];const mime=candidates.find(x=>MediaRecorder.isTypeSupported(x))||'';try{videoParts=[];videoBlob=null;recordStart=Date.now();lastPersist=0;const combined=new MediaStream([...mediaStream.getVideoTracks(),...mediaStream.getAudioTracks()]);mediaRecorder=mime?new MediaRecorder(combined,{mimeType:mime}):new MediaRecorder(combined);mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)videoParts.push(e.data)};mediaRecorder.onerror=e=>{setStatus('Error de grabación: '+(e.error?.message||'fallo de MediaRecorder'));};mediaRecorder.onstop=()=>{videoBlob=new Blob(videoParts,{type:mediaRecorder.mimeType||'video/webm'});if(videoUrl)URL.revokeObjectURL(videoUrl);videoUrl=URL.createObjectURL(videoBlob);$('savedVideo').src=videoUrl;$('savedVideoPanel').classList.remove('hidden');$('reviewVideo').src=videoUrl;$('recordingState').textContent='Vídeo guardado en memoria';$('recordStatus').textContent=`Grabación guardada (${(videoBlob.size/1048576).toFixed(1)} MB). Descárgala para conservarla.`;persist();renderNotes();};mediaRecorder.start(2000);recording=true;$('start').disabled=true;$('stop').disabled=false;$('prepare').disabled=true;$('recordingState').textContent='GRABANDO';setStatus('Grabando vídeo y audio originales. El GPS funciona por separado; no hay reconocimiento ni procesamiento de audio.');if('wakeLock'in navigator){try{wakeLock=await navigator.wakeLock.request('screen')}catch(e){}}}catch(e){recording=false;setStatus('No se pudo iniciar MediaRecorder: '+e.message);}}
+function drawCompositeFrame(){
+ const v=$('preview');if(!compositeCanvas||!compositeCtx||!v.videoWidth||!v.videoHeight)return;
+ const c=compositeCtx,w=compositeCanvas.width,h=compositeCanvas.height;
+ c.drawImage(v,0,0,w,h);
+ const scale=Math.max(1,w/960),pad=18*scale,line=34*scale;
+ const f=currentFix,km=fmtKm(distanceM/1000)+' km';
+ const coord=f?`${f.lat.toFixed(6)}, ${f.lon.toFixed(6)}  ±${Math.round(f.acc)} m`:'GPS buscando señal';
+ const speed=f&&Number.isFinite(f.speed)?`${Math.round(f.speed*3.6)} km/h`:'Velocidad —';
+ const boxW=Math.min(w-pad*2,Math.max(300*scale,w*.72)),boxH=pad*2+line*3;
+ c.fillStyle='rgba(0,0,0,.72)';c.fillRect(pad,pad,boxW,boxH);
+ c.fillStyle='#fff';c.textBaseline='top';c.font=`800 ${26*scale}px system-ui, sans-serif`;c.fillText(km,pad*1.7,pad*1.25);
+ c.font=`600 ${15*scale}px system-ui, sans-serif`;c.fillText(coord,pad*1.7,pad*1.25+line);
+ c.fillText(speed,pad*1.7,pad*1.25+line*2);
+ compositeRaf=requestAnimationFrame(drawCompositeFrame);
+}
+function stopComposite(){
+ if(compositeRaf)cancelAnimationFrame(compositeRaf);compositeRaf=0;
+ if(compositeStream){compositeStream.getTracks().forEach(t=>t.stop());compositeStream=null;}
+}
+async function startRecording(){if(recording)return;if(!mediaStream||mediaStream.getVideoTracks().every(t=>t.readyState!=='live')){setStatus('Prepara la cámara antes de grabar.');return;}if(!mediaStream.getAudioTracks().some(t=>t.readyState==='live')){setStatus('El micrófono no está activo. Vuelve a preparar cámara y micrófono.');return;}const candidates=['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm'];const mime=candidates.find(x=>MediaRecorder.isTypeSupported(x))||'';try{
+ videoParts=[];videoBlob=null;recordStart=Date.now();lastPersist=0;
+ const preview=$('preview');compositeCanvas=document.createElement('canvas');compositeCanvas.width=preview.videoWidth||1280;compositeCanvas.height=preview.videoHeight||720;compositeCtx=compositeCanvas.getContext('2d',{alpha:false});
+ if(!compositeCtx||!compositeCanvas.captureStream)throw new Error('Este navegador no permite componer el vídeo con los datos GPS.');
+ const videoOut=compositeCanvas.captureStream(30);compositeStream=new MediaStream([...videoOut.getVideoTracks(),...mediaStream.getAudioTracks()]);
+ drawCompositeFrame();
+ const mimeOptions=mime?{mimeType:mime}:undefined;mediaRecorder=mimeOptions?new MediaRecorder(compositeStream,mimeOptions):new MediaRecorder(compositeStream);
+ mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)videoParts.push(e.data)};
+ mediaRecorder.onerror=e=>{setStatus('Error de grabación: '+(e.error?.message||'fallo de MediaRecorder'));};
+ mediaRecorder.onstop=()=>{stopComposite();videoBlob=new Blob(videoParts,{type:mediaRecorder.mimeType||'video/webm'});if(videoUrl)URL.revokeObjectURL(videoUrl);videoUrl=URL.createObjectURL(videoBlob);$('savedVideo').src=videoUrl;$('savedVideoPanel').classList.remove('hidden');$('reviewVideo').src=videoUrl;$('recordingState').textContent='Vídeo guardado en memoria';$('recordStatus').textContent=`Vídeo guardado con kilometraje y GPS incorporados (${(videoBlob.size/1048576).toFixed(1)} MB). Descárgalo para conservarlo.`;persist();renderNotes();};
+ mediaRecorder.start(2000);recording=true;$('start').disabled=true;$('stop').disabled=false;$('prepare').disabled=true;$('recordingState').textContent='GRABANDO';setStatus('Grabando vídeo con kilometraje y coordenadas GPS incorporados, además del audio original.');if('wakeLock'in navigator){try{wakeLock=await navigator.wakeLock.request('screen')}catch(e){}}
+ }catch(e){stopComposite();recording=false;setStatus('No se pudo iniciar la grabación: '+e.message);}}
 function stopRecording(){if(!recording)return;recording=false;$('stop').disabled=true;$('recordingState').textContent='Finalizando archivo…';if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop();if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null;}persist();$('start').disabled=false;$('prepare').disabled=false;setStatus('Cerrando el archivo de vídeo y audio…');}
 function zeroGps(){distanceM=0;lastFix=currentFix&&currentFix.acc<=35?currentFix:null;if(lastFix)track.push({...lastFix,km:0});updateGpsUI();persist();$('recordStatus').textContent='Kilometraje reiniciado a 0.000 km. El historial GPS anterior se conserva.';}
 function closestTrack(ts){if(!track.length||!Number.isFinite(ts))return null;let best=null,delta=Infinity;for(const p of track){const d=Math.abs(p.ts-ts);if(d<delta){best=p;delta=d;}}return delta<=15000?best:null;}
