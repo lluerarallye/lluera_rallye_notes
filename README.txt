@@ -1,26 +1,27 @@
-# Lluera Notes — MVP v1
+LLUERA NOTES v6 — REVISIÓN DE VÍDEO Y SEGUNDA PASADA
 
-Aplicación web progresiva independiente para tomar notas durante reconocimientos.
+Novedades:
+- Carga el vídeo descargado al terminar el reconocimiento.
+- Cada nota conserva el segundo de vídeo de la frase reconocida.
+- El botón «Ver» salta al instante correspondiente.
+- Botones de nota anterior/siguiente para revisar el tramo.
+- Corrige el kilometraje; las coordenadas se ajustan al punto GPS más cercano.
+- Marca notas como revisadas y permite reabrir la revisión.
 
-## Publicación en GitHub Pages
-1. Crea un repositorio nuevo, por ejemplo `lluera-notes`.
-2. Sube `index.html`, `manifest.webmanifest` y `sw.js` a la raíz de la rama `main`.
-3. En Settings → Pages, selecciona Deploy from a branch, `main` y `/ (root)`.
-4. Abre la URL HTTPS desde Chrome en Android y usa «Añadir a pantalla de inicio».
+IMPORTANTE:
+- Esta versión NO incluye todavía un modelo de IA visual local. No requiere cuentas, API, servidor ni pagos.
+- La asociación automática sigue siendo una heurística GPS de cambios de rumbo. La segunda pasada permite revisar el vídeo sincronizado manualmente.
+- La IA visual local requiere integrar y probar un modelo en el dispositivo; no está incluida en este paquete.
+- El reconocimiento de voz del navegador puede requerir conexión y no se garantiza offline.
+- El vídeo original se carga manualmente desde el archivo descargado; no se guarda dentro del almacenamiento local de la app.
+- El GPS es orientativo. Corrige el kilometraje con referencias fiables durante la segunda pasada.
 
-## Uso
-1. Abre en HTTPS. Permite cámara, micrófono y ubicación.
-2. Pulsa «Preparar cámara y GPS».
-3. Inicia grabación. El vídeo incluye el audio y el kilometraje superpuesto.
-4. Nico selecciona tipo/indicación y pulsa «Marcar referencia».
-5. Detén la grabación: el navegador descarga un archivo WebM.
-6. Revisa las referencias, edita km/texto y exporta CSV/TXT/JSON.
+COSTE: no utiliza API ni servicios de pago. Sin cuotas ni facturación asociada.
 
-## Límites importantes de esta primera versión
-- El GPS suma distancias entre posiciones con precisión declarada de 30 m o mejor y filtra saltos grandes. No sustituye a un tripmaster calibrado.
-- Las marcas guardan el segundo transcurrido de la grabación, no insertan capítulos dentro del vídeo.
-- Las referencias se guardan en el almacenamiento local del navegador. Exporta una copia JSON periódicamente.
-- El vídeo se descarga al detener la grabación; no se guarda dentro de la app.\n- El archivo final se genera en vertical 9:16. La aplicación no fuerza la pantalla en horizontal ni gira la imagen.\n- El vídeo muestra distancia acumulada y coordenadas GPS (latitud/longitud), junto con la precisión estimada.
-- No se garantiza grabación con pantalla bloqueada ni compatibilidad idéntica en todos los navegadores.
-- La orientación horizontal se solicita cuando el navegador lo permite. Si no, gira físicamente el móvil.
-- Probar cámara, audio, GPS y duración de grabación en el Samsung antes de usarlo en un reconocimiento real.
+INSTALACIÓN:
+1. Descomprime el ZIP.
+2. Sustituye los archivos anteriores en GitHub Pages.
+3. Mantén juntos index.html, manifest.webmanifest, sw.js, lluera-logo.jpg y README.txt.
+4. Abre la URL HTTPS y recarga. Si aparece la versión anterior, cierra la PWA y limpia la caché del sitio o reinstálala.
+
+No se ha publicado automáticamente en GitHub.

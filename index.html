@@ -3,207 +3,293 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111827">
+<meta name="theme-color" content="#101827">
 <link rel="manifest" href="./manifest.webmanifest">
 <title>Lluera Notes</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#172235;--line:#2b3b55;--accent:#f4b400;--muted:#a9b6c9}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f9fc;font:16px system-ui, sans-serif}
-header{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:#111b2c;border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:12px;min-width:0}
-.brand img{width:150px;height:auto;max-height:62px;object-fit:contain;background:#fff;border-radius:6px}
-h1{font-size:20px;margin:0}header small{color:var(--muted)}
-@media(max-width:650px){.brand img{width:112px;max-height:48px}.brand{gap:8px}h1{font-size:17px}}
-main{padding:10px;max-width:1100px;margin:auto}
-.tabs{display:flex;gap:7px;margin-bottom:10px}.tab{background:#24334a;color:white;border:1px solid var(--line);padding:9px 14px;border-radius:10px;font-weight:700}
-.tab.active{background:var(--accent);color:#111;border-color:var(--accent)}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:10px;margin-bottom:10px}
-#recordView{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,.8fr);gap:10px}
-.videoBox{position:relative;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:9/16;width:min(100%,360px);max-height:58vh;margin:0 auto;align-self:start}
-video{width:100%;height:100%;object-fit:contain;display:block}
-#overlay{position:absolute;left:12px;top:10px;background:#000c;padding:8px 12px;border-radius:8px;font-weight:800;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;gap:2px;max-width:90%;text-shadow:0 1px 2px #000}
-#overlayKm{font-size:clamp(19px,3vw,30px)}
-#overlayGps{font-size:clamp(11px,1.7vw,17px);font-weight:650}
-#status{font-size:13px;color:var(--muted);margin:7px 0}
-.side{display:flex;flex-direction:column;gap:8px}
-.km{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums}
-button,select,input{font:inherit;border-radius:9px;border:1px solid var(--line);padding:10px;background:#0f1a2b;color:white}
-button{font-weight:700;cursor:pointer}.primary{background:var(--accent);color:#111;border-color:var(--accent)}
-.danger{background:#9e3030;border-color:#b44;color:white}
-#markBtn{font-size:23px;padding:17px 10px;min-height:72px}
+:root{color-scheme:dark;--bg:#0b1220;--panel:#172235;--line:#30415c;--accent:#f4b400;--muted:#a9b6c9;--green:#39b879}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f9fc;font:15px system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:#111b2c;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}.brand img{width:94px;height:48px;object-fit:contain;background:#fff;border-radius:5px}
+h1{font-size:17px;margin:0}header small{font-size:11px;color:var(--muted)}
+main{max-width:900px;margin:auto;padding:9px}
+.tabs{display:flex;gap:6px;overflow:auto;margin-bottom:9px}.tab{white-space:nowrap;background:#24334a;color:#fff;border:1px solid var(--line);padding:9px 12px;border-radius:9px;font-weight:700}.tab.active{background:var(--accent);color:#111;border-color:var(--accent)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:9px}
+.hidden{display:none!important}.muted{color:var(--muted);font-size:12px}
+#cameraLayout{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.videoBox{position:relative;width:min(100%,390px);margin:auto;aspect-ratio:9/16;background:#000;border-radius:10px;overflow:hidden;max-height:58vh}
+video{width:100%;height:100%;object-fit:contain;background:#000}
+#overlay{position:absolute;top:9px;left:9px;right:9px;background:#000b;padding:7px 9px;border-radius:7px;font-weight:800;text-shadow:0 1px 2px #000;pointer-events:none}
+#overlayKm{font-size:22px}#overlayGps{font-size:11px;font-weight:650;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.stat{background:#0d192a;border-radius:8px;padding:7px}.stat b{display:block;font-size:17px;font-variant-numeric:tabular-nums}.stat span{font-size:10px;color:var(--muted)}
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
-label{font-size:13px;color:var(--muted)}
-input,select{min-width:0;width:100%}
-.field{display:flex;flex-direction:column;gap:4px;flex:1}
-.hidden{display:none!important}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--muted)}
-td input,td select{padding:6px;font-size:14px}
-.noteList{overflow-x:auto}
-.muted{color:var(--muted);font-size:13px}
-#notesCount{color:var(--muted)}
-@media(max-width:700px){#recordView{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side .wide{grid-column:1/-1}.videoBox{width:min(100%,360px);max-height:52vh}header small{display:none}}
-@media(orientation:portrait){body:after{content:"Grabación vertical · formato 9:16";display:block;text-align:center;padding:6px;color:var(--muted);font-size:11px}}
+button,select,input,textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:10px;background:#0e1929;color:#fff;min-width:0}
+button{font-weight:750;cursor:pointer}.primary{background:var(--accent);color:#111;border-color:var(--accent)}.danger{background:#9e3030;border-color:#b44}.green{background:#176b49;border-color:#21875f}
+button:disabled{opacity:.4;cursor:not-allowed}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}.field label{font-size:11px;color:var(--muted)}
+.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+#speechText{min-height:44px;background:#0d192a;border-radius:8px;padding:8px;font-size:13px}
+#notesTable{width:100%;border-collapse:collapse;font-size:12px}#notesTable td,#notesTable th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}#notesTable th{color:var(--muted)}
+#notesTable input,#notesTable select{width:100%;padding:6px;font-size:12px}
+.pill{display:inline-block;border-radius:20px;padding:3px 8px;background:#263a54;font-size:11px}
+@media(min-width:700px){#cameraLayout{grid-template-columns:minmax(260px,390px) minmax(240px,1fr);align-items:start}.videoBox{max-height:70vh}.cameraSide{display:flex;flex-direction:column;gap:8px}}
 </style>
 </head>
 <body>
-<header><div class="brand"><img src="./lluera-logo.jpg" alt="Lluera Rallye Historic Team"><div><h1>LLUERA NOTES</h1><small>Reconocimiento · vídeo y notas GPS</small></div></div><div id="gpsState">GPS sin iniciar</div></header>
+<header>
+ <div class="brand"><img src="./lluera-logo.jpg" alt="Lluera Rallye Team"><div><h1>LLUERA NOTES</h1><small>Reconocimiento de tramos</small></div></div>
+ <div id="gpsStatus" class="pill">GPS apagado</div>
+</header>
 <main>
 <nav class="tabs">
-<button class="tab active" data-tab="record">Grabar</button>
-<button class="tab" data-tab="notes">Referencias</button>
-<button class="tab" data-tab="export">Exportar</button>
+ <button class="tab active" data-tab="record">Grabar</button>
+ <button class="tab" data-tab="notes">Notas</button>
+ <button class="tab" data-tab="export">Exportar</button>
+ <button class="tab" data-tab="settings">Ajustes</button>
 </nav>
+
 <section id="record" class="view">
-<div id="recordView">
+ <div id="cameraLayout">
   <div>
-    <div class="videoBox"><video id="preview" autoplay muted playsinline></video><div id="overlay"><span id="overlayKm">0.000 km</span><span id="overlayGps">GPS: esperando coordenadas…</span></div></div>
-    <div id="status">Pulsa «Preparar cámara» y concede los permisos.</div>
+   <div class="videoBox"><video id="preview" autoplay muted playsinline></video><div id="overlay"><div id="overlayKm">0.000 km</div><div id="overlayGps">GPS: esperando señal…</div></div></div>
+   <div id="recordStatus" class="muted" style="padding:6px 2px">Prepara cámara y GPS antes de comenzar.</div>
   </div>
-  <div class="side panel">
-    <div class="wide"><label>Distancia GPS acumulada</label><div class="km" id="kmNow">0.000 km</div><div class="muted" id="gpsAccuracy">Esperando GPS…</div></div>
-    <button id="prepareBtn" class="primary wide">Preparar cámara y GPS</button>
-    <button id="startBtn" class="primary wide" disabled>Iniciar grabación</button>
-    <button id="stopBtn" class="danger wide" disabled>Detener y guardar vídeo</button>
-    <div class="field"><label>Tipo de curva</label><select id="noteType"><option>D1</option><option>D2</option><option>D3</option><option>D4</option><option>D5</option><option>I1</option><option>I2</option><option>I3</option><option>I4</option><option>I5</option></select></div>
-    <div class="field"><label>Referencia / indicación</label><select id="noteTag"><option>Rasante</option><option>Corta</option><option>Larga</option><option>Se cierra</option><option>Se abre</option><option>No cortar</option><option>Frenar</option><option>Puente</option><option>Peligro</option><option>Otro</option></select></div>
-    <button id="markBtn" class="primary wide" disabled>MARCAR REFERENCIA</button>
-    <div class="muted wide">El copiloto puede marcar sin escribir. Cada marca guarda km y segundo del vídeo.</div>
+  <div class="cameraSide">
+   <div class="panel">
+    <div class="stats">
+     <div class="stat"><span>DISTANCIA</span><b id="kmNow">0.000</b><span>km</span></div>
+     <div class="stat"><span>VELOCIDAD</span><b id="speedNow">—</b><span>km/h</span></div>
+     <div class="stat"><span>PRECISIÓN</span><b id="accuracyNow">—</b><span>metros</span></div>
+    </div>
+   </div>
+   <div class="panel">
+    <div class="controls">
+     <button id="prepareBtn" class="primary">Preparar cámara + GPS</button>
+     <button id="startBtn" disabled class="primary">Iniciar vídeo</button>
+     <button id="stopBtn" disabled class="danger">Parar y guardar</button>
+     <button id="voiceBtn" disabled class="green">Activar voz</button>
+    </div>
+    <p class="muted">Vídeo vertical 9:16. El kilometraje y las coordenadas se incrustan en la imagen. El audio queda grabado.</p>
+   </div>
+   <div class="panel">
+    <b>Reconocimiento de voz</b>
+    <div id="speechText" class="muted">La transcripción aparecerá aquí…</div>
+    <div class="muted" id="speechStatus">Voz desactivada.</div>
+    <p class="muted">Frases admitidas: «derecha tres», «izquierda gancho», «se cierra», «rasante», «no cortar», «puente», «peligro», «frena». También entiende frases naturales.</p>
+   </div>
+   <div class="panel">
+    <b>Marcar manualmente</b>
+    <div class="row">
+     <div class="field"><label>Dirección</label><select id="direction"><option value="D">Derecha</option><option value="I">Izquierda</option></select></div>
+     <div class="field"><label>Radio</label><select id="radius"><option value="G">G · Gancho</option><option value="2">2 · Muy cerrada</option><option value="3" selected>3 · Cerrada</option><option value="4">4 · Abierta</option><option value="5">5 · Muy abierta</option></select></div>
+    </div>
+    <div class="field" style="margin-top:7px"><label>Referencia adicional</label><select id="tag"><option value="">Sin referencia</option><option>Rasante</option><option>Corta</option><option>Larga</option><option>Se cierra</option><option>Se abre</option><option>No cortar</option><option>Frenar</option><option>Puente</option><option>Peligro</option><option>Cruce</option><option>Agua</option><option>Gravilla</option></select></div>
+    <button id="manualMark" class="primary" style="width:100%;margin-top:8px">Añadir nota en posición GPS actual</button>
+   </div>
   </div>
-</div>
+ </div>
 </section>
+
 <section id="notes" class="view hidden">
-<div class="panel">
-<div class="row" style="justify-content:space-between"><strong>Referencias guardadas</strong><span id="notesCount">0 referencias</span></div>
-<p class="muted">Puedes corregir el kilometraje, el tipo y el texto. La diferencia se recalcula automáticamente.</p>
-<div class="noteList"><table><thead><tr><th>#</th><th>Km</th><th>Tipo</th><th>Nota</th><th>Δ desde anterior</th><th>Vídeo</th><th></th></tr></thead><tbody id="notesBody"></tbody></table></div>
-</div>
+ <div class="panel">
+  <div class="row"><b>Notas del reconocimiento</b><span class="pill" id="count">0 notas</span></div>
+  <div class="row" style="margin:8px 0"><button id="reviewAllBtn" class="primary">Marcar todas como revisadas</button><button id="unreviewBtn">Reabrir revisión</button></div>
+  <p class="muted" id="reviewSummary">Pendientes de segunda pasada.</p>
+  <div class="panel" style="margin:8px 0;background:#0d192a">
+   <b>Vídeo para segunda pasada</b>
+   <p class="muted">Carga el vídeo del reconocimiento. Podrás saltar al instante de cada nota y corregir el kilometraje viendo la carretera.</p>
+   <input id="reviewVideoFile" type="file" accept="video/*" style="width:100%">
+   <video id="reviewVideo" controls playsinline style="display:none;width:100%;max-height:55vh;background:#000;margin-top:8px;border-radius:8px"></video>
+   <div class="row" style="margin-top:7px"><button id="prevNoteBtn">Nota anterior</button><button id="nextNoteBtn">Nota siguiente</button></div>
+   <div id="reviewVideoStatus" class="muted">No hay vídeo cargado.</div>
+  </div>
+  <p class="muted">Primera pasada: intenta asociar la voz al cambio de rumbo anterior mediante GPS. Segunda pasada: carga el vídeo, salta al instante de cada nota, corrige el km y confirma. Esta versión no incorpora todavía un modelo de IA visual.</p>
+  <div style="overflow:auto"><table id="notesTable"><thead><tr><th>Km</th><th>Nota</th><th>Referencias</th><th>Latitud / longitud</th><th>2ª pasada</th><th>Vídeo</th><th></th></tr></thead><tbody id="notesBody"></tbody></table></div>
+ </div>
 </section>
+
 <section id="export" class="view hidden">
-<div class="panel">
-<strong>Guardar el trabajo</strong>
-<p class="muted">Las referencias se guardan automáticamente en este dispositivo. El vídeo se descarga al detener la grabación.</p>
-<div class="row"><button id="csvBtn" class="primary">Exportar CSV</button><button id="txtBtn">Exportar notas TXT</button><button id="jsonBtn">Copia de seguridad JSON</button></div>
-<p id="videoLink" class="muted">Todavía no hay vídeo guardado en esta sesión.</p>
-<button id="clearBtn" class="danger">Borrar todas las referencias</button>
-</div>
+ <div class="panel">
+  <b>Exportar reconocimiento</b>
+  <p class="muted">GPX incluye el recorrido GPS y un waypoint por cada nota. CSV y JSON conservan más datos de cada referencia.</p>
+  <div class="controls">
+   <button id="gpxBtn" class="primary">Exportar GPX (GPS)</button>
+   <button id="csvBtn">Exportar CSV</button>
+   <button id="jsonBtn">Copia JSON</button>
+   <button id="printBtn">Imprimir notas / PDF</button>
+  </div>
+  <p id="videoFile" class="muted">El vídeo se descarga al detener la grabación.</p>
+  <button id="clearBtn" class="danger" style="width:100%">Borrar sesión y notas</button>
+ </div>
+</section>
+
+<section id="settings" class="view hidden">
+ <div class="panel">
+  <b>Configuración del reconocimiento</b>
+  <div class="field"><label>Nombre del tramo</label><input id="stageName" placeholder="Ej. Tramo de pruebas 1"></div>
+  <div class="field" style="margin-top:8px"><label>Nombre de la sesión</label><input id="sessionName" placeholder="Reconocimiento"></div>
+  <p class="muted">Escala de curvas: G = gancho/horquilla; 2 = muy cerrada; 3 = cerrada; 4 = abierta; 5 = muy abierta.</p>
+  <p class="muted">La aplicación solicita cámara, micrófono y ubicación. Debe abrirse desde HTTPS.</p>
+ </div>
 </section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let stream=null, recorder=null, chunks=[], gpsWatch=null, lastPos=null, distanceM=0, startedAt=0, videoUrl=null, videoBlob=null, compositeStream=null, drawLoop=null, canvas=null, currentCoords=null;
-let notes=JSON.parse(localStorage.getItem('llueraNotesRefs')||'[]');
-function saveNotes(){localStorage.setItem('llueraNotesRefs',JSON.stringify(notes));renderNotes()}
-function fmtKm(m){return (m/1000).toFixed(3)}
-function setDistance(){
- const km=fmtKm(distanceM)+' km';
- $('kmNow').textContent=km;
- $('overlayKm').textContent=km;
+let stream=null,recorder=null,chunks=[],gpsWatch=null,lastPos=null,distanceM=0,track=[],notes=[],recognition=null,voiceOn=false,recordStart=0,canvas=null,composite=null,paintFrame=null,currentFix=null,videoUrl=null;
+const saved=localStorage.getItem('lluera-v5-notes')||localStorage.getItem('lluera-v4-notes');if(saved){try{notes=JSON.parse(saved)}catch(e){}}
+const trackSaved=localStorage.getItem('lluera-v5-track')||localStorage.getItem('lluera-v4-track');if(trackSaved){try{track=JSON.parse(trackSaved);if(track.length)distanceM=track[track.length-1].km*1000}catch(e){}}
+function km(){return (distanceM/1000).toFixed(3)}
+function coordText(){return currentFix?`${currentFix.lat.toFixed(6)}, ${currentFix.lon.toFixed(6)} ±${Math.round(currentFix.acc)}m`:'GPS esperando…'}
+function updateHUD(){$('kmNow').textContent=km();$('overlayKm').textContent=km()+' km';$('overlayGps').textContent='GPS: '+coordText()}
+function save(){localStorage.setItem('lluera-v5-notes',JSON.stringify(notes));localStorage.setItem('lluera-v5-track',JSON.stringify(track));renderNotes()}
+function hav(a,b){const R=6371000,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lon-a.lon),q=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(q))}
+function gpsStart(){
+ if(!navigator.geolocation){$('recordStatus').textContent='Este navegador no dispone de GPS';return}
+ gpsWatch=navigator.geolocation.watchPosition(p=>{
+  const c=p.coords,fix={lat:c.latitude,lon:c.longitude,acc:c.accuracy,speed:c.speed,ts:p.timestamp};
+  currentFix=fix;$('gpsStatus').textContent='GPS activo';$('accuracyNow').textContent=Math.round(c.accuracy);$('speedNow').textContent=c.speed==null?'—':Math.round(c.speed*3.6);
+  if(c.accuracy<=25){
+   if(lastPos){let d=hav(lastPos,fix);if(d>.7&&d<45)distanceM+=d}
+   lastPos=fix;
+   const point={lat:fix.lat,lon:fix.lon,acc:fix.acc,ts:fix.ts,km:distanceM/1000,speed:fix.speed};
+   if(!track.length||fix.ts-track[track.length-1].ts>500)track.push(point);
+   if(track.length%10===0)localStorage.setItem('lluera-v5-track',JSON.stringify(track));
+  }
+  updateHUD();
+ },e=>{$('recordStatus').textContent='GPS: '+e.message},{enableHighAccuracy:true,maximumAge:300,timeout:15000});
 }
-function formatCoords(){
- if(!currentCoords)return 'GPS: esperando coordenadas…';
- return `GPS: ${currentCoords.lat.toFixed(6)}, ${currentCoords.lon.toFixed(6)} · ±${Math.round(currentCoords.accuracy)} m`;
-}
-function haversine(a,b){const R=6371000,rad=x=>x*Math.PI/180,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon);const x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
-function onPosition(p){
- const c=p.coords, pos={lat:c.latitude,lon:c.longitude,accuracy:c.accuracy};
- currentCoords=pos;
- $('gpsState').textContent='GPS activo';
- $('gpsAccuracy').textContent=`${pos.lat.toFixed(6)}, ${pos.lon.toFixed(6)} · precisión ±${Math.round(c.accuracy)} m`;
- $('overlayGps').textContent=formatCoords();
- if(c.accuracy<=30){
-  if(lastPos){const d=haversine(lastPos,pos);if(d<40 && d>0.8) distanceM+=d;}
-  lastPos=pos;setDistance();
- }
-}
-function startGPS(){if(!navigator.geolocation){$('status').textContent='Este navegador no ofrece GPS.';return}
- gpsWatch=navigator.geolocation.watchPosition(onPosition,e=>{$('status').textContent='Error GPS: '+e.message},{enableHighAccuracy:true,maximumAge:500,timeout:15000})}
 async function prepare(){
  try{
-  if(!navigator.mediaDevices?.getUserMedia) throw new Error('Cámara no disponible. Abre la app desde HTTPS.');
-  // La grabación se realiza en vertical: no bloqueamos la orientación del dispositivo.
   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:720},height:{ideal:1280},aspectRatio:{ideal:9/16}},audio:true});
-  $('preview').srcObject=stream;
-  await new Promise(resolve=>{if($('preview').readyState>=1)resolve();else $('preview').onloadedmetadata=resolve});
-  // El archivo final se compone en vertical 9:16.
-  canvas=document.createElement('canvas');
-  canvas.width=720; canvas.height=1280;
-  const ctx=canvas.getContext('2d');
-  const paint=()=>{
-    if(!canvas)return;
-    const v=$('preview'), vw=v.videoWidth||1280, vh=v.videoHeight||720;
-    ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);
-    // Mantener la orientación vertical de cámara; encajar sin deformar.
-    const scale=Math.min(canvas.width/vw,canvas.height/vh);
-    const dw=vw*scale, dh=vh*scale;
-    ctx.drawImage(v,(canvas.width-dw)/2,(canvas.height-dh)/2,dw,dh);
-    const kmLabel=fmtKm(distanceM)+' km';
-    const gpsLabel=formatCoords();
-    const fs=34, small=21, pad=15, x=18, y=18;
-    ctx.font=`800 ${fs}px system-ui, sans-serif`;
-    const kmWidth=ctx.measureText(kmLabel).width;
-    ctx.font=`650 ${small}px system-ui, sans-serif`;
-    const gpsWidth=ctx.measureText(gpsLabel).width;
-    const boxW=Math.min(canvas.width-44,Math.max(kmWidth,gpsWidth)+pad*2);
-    const boxH=fs+small+pad*2+8;
-    ctx.fillStyle='rgba(0,0,0,.72)';ctx.fillRect(x,y,boxW,boxH);
-    ctx.fillStyle='#fff';ctx.font=`800 ${fs}px system-ui, sans-serif`;
-    ctx.fillText(kmLabel,x+pad,y+pad+fs*.82);
-    ctx.font=`650 ${small}px system-ui, sans-serif`;
-    let shownGps=gpsLabel;
-    while(ctx.measureText(shownGps).width>boxW-pad*2 && shownGps.length>12)shownGps=shownGps.slice(0,-2)+'…';
-    ctx.fillText(shownGps,x+pad,y+pad+fs+small*.9+5);
-    drawLoop=requestAnimationFrame(paint);
-  };
-  paint();startGPS();
-  $('startBtn').disabled=false;$('markBtn').disabled=false;$('status').textContent='Cámara preparada. Comprueba que se ve la carretera y empieza cuando estés listo.';
+  $('preview').srcObject=stream;await new Promise(r=>{if($('preview').readyState>=1)r();else $('preview').onloadedmetadata=r});
+  canvas=document.createElement('canvas');canvas.width=720;canvas.height=1280;let ctx=canvas.getContext('2d');
+  const paint=()=>{let v=$('preview'),w=v.videoWidth||720,h=v.videoHeight||1280;ctx.fillStyle='#000';ctx.fillRect(0,0,720,1280);let sc=Math.min(720/w,1280/h),dw=w*sc,dh=h*sc;ctx.drawImage(v,(720-dw)/2,(1280-dh)/2,dw,dh);
+   ctx.fillStyle='#000b';ctx.fillRect(14,14,692,105);ctx.fillStyle='#fff';ctx.font='bold 42px system-ui';ctx.fillText(km()+' km',28,61);ctx.font='bold 22px system-ui';let t='GPS: '+coordText();while(ctx.measureText(t).width>650&&t.length>10)t=t.slice(0,-2)+'…';ctx.fillText(t,28,96);paintFrame=requestAnimationFrame(paint)};
+  paint();gpsStart();$('startBtn').disabled=false;$('voiceBtn').disabled=false;$('recordStatus').textContent='Cámara preparada. Inicia el vídeo y activa el reconocimiento de voz.';
   $('prepareBtn').disabled=true;
- }catch(e){$('status').textContent='No se pudo preparar: '+e.message}
+ }catch(e){$('recordStatus').textContent='No se pudo preparar cámara: '+e.message}
 }
-function startRecording(){
- if(!stream)return;
- chunks=[];startedAt=Date.now();
- const videoTracks=canvas.captureStream(30).getVideoTracks();
- const audioTracks=stream.getAudioTracks();
- compositeStream=new MediaStream([...videoTracks,...audioTracks]);
- let mime='video/webm;codecs=vp8,opus';if(!MediaRecorder.isTypeSupported(mime))mime='video/webm';
- try{recorder=new MediaRecorder(compositeStream,{mimeType:mime})}catch(e){$('status').textContent='No se puede grabar en este navegador: '+e.message;return}
+function startRec(){
+ if(!canvas||!stream)return;
+ chunks=[];recordStart=Date.now();let tracks=[...canvas.captureStream(25).getVideoTracks(),...stream.getAudioTracks()];composite=new MediaStream(tracks);
+ let mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')?'video/webm;codecs=vp8,opus':'video/webm';
+ try{recorder=new MediaRecorder(composite,{mimeType:mime})}catch(e){$('recordStatus').textContent='No se puede grabar en este navegador: '+e.message;return}
  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
- recorder.onstop=()=>{
-  videoBlob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});videoUrl=URL.createObjectURL(videoBlob);
-  const a=document.createElement('a');a.href=videoUrl;a.download='lluera-reconocimiento-'+new Date().toISOString().replace(/[:.]/g,'-')+'.webm';a.click();
-  $('videoLink').innerHTML='Vídeo descargado. <a href="'+videoUrl+'" download="lluera-reconocimiento.webm">Descargar otra vez</a>';
-  $('status').textContent='Grabación guardada. El archivo de vídeo se ha descargado.';
+ recorder.onstop=()=>{let blob=new Blob(chunks,{type:recorder.mimeType});videoUrl=URL.createObjectURL(blob);let a=document.createElement('a');a.href=videoUrl;a.download=(($('stageName').value||'lluera-reconocimiento').replace(/[^a-z0-9-_]/gi,'_'))+'.webm';a.click();$('videoFile').textContent='Vídeo descargado. Puedes volver a descargarlo desde esta sesión.'};
+ recorder.start(1000);$('startBtn').disabled=true;$('stopBtn').disabled=false;$('recordStatus').textContent='Grabando vídeo vertical y audio.';
+}
+function stopRec(){if(recorder&&recorder.state!=='inactive')recorder.stop();$('stopBtn').disabled=true;$('startBtn').disabled=false;$('recordStatus').textContent='Grabación detenida.'}
+function addNote(data,source='manual'){
+ const f=data.fix||currentFix;if(!f){$('recordStatus').textContent='Aún no hay posición GPS válida; no se ha creado la nota.';return}
+ const note={id:Date.now()+Math.random(),dir:data.dir||'D',curve:data.curve||'3',tags:[...new Set(data.tags||[])],km:Number(data.km??(distanceM/1000)),lat:f.lat,lon:f.lon,acc:f.acc,ts:f.ts,voiceTs:data.voiceTs||f.ts,videoSec:recordStart?(Date.now()-recordStart)/1000:0,source,utterance:data.utterance||'',confirmed:false,anchorMethod:data.anchorMethod||'posición GPS actual'};
+ notes.push(note);save();$('recordStatus').textContent=`Nota ${note.dir}-${note.curve} guardada en ${note.km.toFixed(3)} km (${note.anchorMethod})`;
+}
+function parseSpeech(raw){
+ let s=raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.,!?]/g,' ');
+ const dirs=[];if(/\b(derecha|derech|a la derecha)\b/.test(s))dirs.push('D');if(/\b(izquierda|izquierd|a la izquierda)\b/.test(s))dirs.push('I');
+ let curve=null;if(/\b(gancho|horquilla|herradura)\b/.test(s))curve='G';else{let m=s.match(/\b([2345])\b/);if(m)curve=m[1];}
+ const tagRules=[['Rasante',/\brasante|cambio de rasante\b/],['Corta',/\bcorta\b/],['Larga',/\blarga\b/],['Se cierra',/\bse cierra|cierra mucho|va cerrando\b/],['Se abre',/\bse abre|abre a la salida\b/],['No cortar',/\bno cortar|no cortes\b/],['Frenar',/\bfrena|frenar|frenada\b/],['Puente',/\bpuente\b/],['Peligro',/\bpeligro|ojo\b/],['Cruce',/\bcruce|cruz\b/],['Agua',/\bagua\b/],['Gravilla',/\bgravilla|sucio\b/]];
+ const tags=tagRules.filter(x=>x[1].test(s)).map(x=>x[0]);
+ return {dirs,curve,tags};
+}
+function voiceStart(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){$('speechStatus').textContent='Este navegador no admite reconocimiento de voz. Prueba Chrome actualizado en Android.';return}
+ recognition=new SR();recognition.lang='es-ES';recognition.continuous=true;recognition.interimResults=true;
+ let finalBuffer='';
+ recognition.onresult=e=>{
+  let interim='';for(let i=e.resultIndex;i<e.results.length;i++){let text=e.results[i][0].transcript;if(e.results[i].isFinal){finalBuffer=text;handleUtterance(text)}else interim+=text}
+  $('speechText').textContent=(finalBuffer+' '+interim).trim();
  };
- recorder.start(1000);$('startBtn').disabled=true;$('stopBtn').disabled=false;$('status').textContent='GRABANDO · audio y vídeo activos';
+ recognition.onerror=e=>{$('speechStatus').textContent='Error de voz: '+e.error};
+ recognition.onend=()=>{if(voiceOn){try{recognition.start()}catch(e){}}};
+ try{recognition.start();voiceOn=true;$('voiceBtn').textContent='Parar voz';$('speechStatus').textContent='Escuchando español…'}catch(e){$('speechStatus').textContent='No se pudo iniciar el reconocimiento: '+e.message}
 }
-function stopRecording(){if(recorder&&recorder.state!=='inactive')recorder.stop();$('stopBtn').disabled=true;$('startBtn').disabled=false}
-function mark(){
- const elapsed=startedAt?Math.max(0,(Date.now()-startedAt)/1000):0;
- notes.push({id:Date.now()+Math.random(),km:fmtKm(distanceM),type:$('noteType').value,tag:$('noteTag').value,detail:'',seconds:elapsed,clock:new Date().toLocaleTimeString('es-ES')});
- saveNotes();$('status').textContent='Referencia marcada en '+fmtKm(distanceM)+' km';
+function bearing(a,b){const r=x=>x*Math.PI/180,y1=r(a.lat),y2=r(b.lat),dl=r(b.lon-a.lon);return (Math.atan2(Math.sin(dl)*Math.cos(y2),Math.cos(y1)*Math.sin(y2)-Math.sin(y1)*Math.cos(y2)*Math.cos(dl))*180/Math.PI+360)%360}
+function angleDelta(a,b){return ((b-a+540)%360)-180}
+function anchorCurveBeforeVoice(voiceTs){
+ // Busca hacia atrás el comienzo de un cambio de rumbo sostenido previo a la frase.
+ // Ventana máxima 12 s; evita adjudicar la curva posterior a la voz.
+ if(track.length<4)return null;
+ let end=track.length-1;while(end>0&&track[end].ts>voiceTs)end--;
+ if(end<3)return null;
+ const minTs=voiceTs-12000;let start=end;while(start>0&&track[start-1].ts>=minTs)start--;
+ if(end-start<3)return null;
+ let headings=[];for(let i=start+1;i<=end;i++)headings.push({idx:i,delta:angleDelta(bearing(track[i-1],track[i]),bearing(track[i],track[Math.min(i+1,end)]))});
+ // Suaviza el ruido GPS: exige al menos 12 grados acumulados y varios cambios coherentes.
+ let best=null,runSign=0,runTotal=0,runStart=start+1,runCount=0;
+ for(const h of headings){let sign=Math.sign(h.delta);if(Math.abs(h.delta)<1.8)sign=0;
+  if(sign&&sign===runSign){runTotal+=Math.abs(h.delta);runCount++}
+  else if(sign){runSign=sign;runTotal=Math.abs(h.delta);runStart=h.idx;runCount=1}
+  else {runSign=0;runTotal=0;runCount=0}
+  if(runTotal>=12&&runCount>=2){best=runStart;break}
+ }
+ if(best===null)return null;
+ const p=track[best];return {fix:{lat:p.lat,lon:p.lon,acc:p.acc,ts:p.ts},km:p.km,anchorMethod:'inicio estimado por giro GPS'};
 }
+function handleUtterance(text){
+ const p=parseSpeech(text);if(!p.dirs.length&&!p.curve&&!p.tags.length)return;
+ if(p.dirs.length&&p.curve){
+  const voiceTs=Date.now(),anchor=anchorCurveBeforeVoice(voiceTs);
+  if(anchor)addNote({dir:p.dirs[0],curve:p.curve,tags:p.tags,utterance:text,voiceTs,...anchor},'voz');
+  else addNote({dir:p.dirs[0],curve:p.curve,tags:p.tags,utterance:text,voiceTs,anchorMethod:'GPS sin giro claro; revisar en 2ª pasada'},'voz');
+  return;
+ }
+ // Modifiers spoken separately attach to the latest note rather than creating duplicate curves.
+ if(notes.length&&p.tags.length&&!p.dirs.length&&!p.curve){notes[notes.length-1].tags=[...new Set([...notes[notes.length-1].tags,...p.tags])];notes[notes.length-1].utterance+='; '+text;save();$('recordStatus').textContent='Referencia añadida a la última curva.';return}
+ if(p.dirs.length&&!p.curve){$('speechStatus').textContent='He oído la dirección; falta el número o «gancho».';return}
+ if(p.curve&&!p.dirs.length){$('speechStatus').textContent='He oído el tipo de curva; falta izquierda o derecha.';return}
+}
+function voiceStop(){voiceOn=false;if(recognition)recognition.stop();$('voiceBtn').textContent='Activar voz';$('speechStatus').textContent='Voz desactivada.'}
+
+let reviewVideoUrl=null,reviewIndex=0;
+function jumpToNote(i){
+ if(!notes.length)return;
+ reviewIndex=Math.max(0,Math.min(notes.length-1,i));
+ const n=notes[reviewIndex],v=$('reviewVideo');
+ if(v.src && Number.isFinite(n.videoSec)){v.currentTime=Math.max(0,n.videoSec);v.pause();}
+ $('reviewVideoStatus').textContent=`Nota ${reviewIndex+1}/${notes.length}: ${n.dir}-${n.curve} · ${Number(n.km).toFixed(3)} km · ${(n.tags||[]).join(', ')}`;
+ const row=$('notesBody').children[reviewIndex];if(row)row.scrollIntoView({block:'nearest'});
+}
+$('reviewVideoFile').addEventListener('change',e=>{
+ const f=e.target.files&&e.target.files[0];if(!f)return;
+ if(reviewVideoUrl)URL.revokeObjectURL(reviewVideoUrl);
+ reviewVideoUrl=URL.createObjectURL(f);$('reviewVideo').src=reviewVideoUrl;
+ $('reviewVideo').style.display='block';
+ $('reviewVideoStatus').textContent='Vídeo cargado. Selecciona «Ver» en una nota para saltar a su instante.';
+});
+$('prevNoteBtn').onclick=()=>jumpToNote(reviewIndex-1);
+$('nextNoteBtn').onclick=()=>jumpToNote(reviewIndex+1);
+
 function renderNotes(){
- $('notesCount').textContent=notes.length+' referencias';$('notesBody').innerHTML='';
- notes.forEach((n,i)=>{
-  const tr=document.createElement('tr');
-  tr.innerHTML=`<td>${i+1}</td><td><input aria-label="Kilómetro" type="number" step="0.001" min="0" value="${Number(n.km)||0}" data-i="${i}" data-k="km"></td>
-  <td><select data-i="${i}" data-k="type">${['D1','D2','D3','D4','D5','I1','I2','I3','I4','I5'].map(x=>`<option ${n.type===x?'selected':''}>${x}</option>`).join('')}</select></td>
-  <td><input aria-label="Nota" value="${String(n.tag||'')}" data-i="${i}" data-k="tag"><input aria-label="Detalle" placeholder="Detalle opcional" value="${String(n.detail||'')}" data-i="${i}" data-k="detail"></td>
-  <td>${i?((Number(n.km)-Number(notes[i-1].km))*1000).toFixed(0)+' m':'—'}</td><td>${Number(n.seconds||0).toFixed(1)} s</td><td><button data-del="${i}">✕</button></td>`;
-  $('notesBody').appendChild(tr);
- });
+ $('count').textContent=notes.length+' notas';$('reviewSummary').textContent=notes.filter(n=>!n.confirmed).length+' pendientes · '+notes.filter(n=>n.confirmed).length+' revisadas';$('notesBody').innerHTML='';
+ notes.forEach((n,i)=>{let tr=document.createElement('tr');tr.innerHTML=`<td><input type="number" step=".001" min="0" value="${n.km}" data-i="${i}" data-k="km"></td>
+ <td><select data-i="${i}" data-k="dir"><option value="D" ${n.dir==='D'?'selected':''}>D</option><option value="I" ${n.dir==='I'?'selected':''}>I</option></select><select data-i="${i}" data-k="curve">${['G','2','3','4','5'].map(x=>`<option ${n.curve===x?'selected':''}>${x}</option>`).join('')}</select></td>
+ <td><input data-i="${i}" data-k="tags" value="${(n.tags||[]).join(', ')}"></td><td><small>${n.lat.toFixed(6)}, ${n.lon.toFixed(6)}<br>${n.anchorMethod||''}</small></td><td><label><input type="checkbox" data-i="${i}" data-k="confirmed" ${n.confirmed?'checked':''}> Revisada</label></td><td><button data-jump="${i}">Ver</button></td><td><button data-del="${i}">×</button></td>`;$('notesBody').appendChild(tr)});
 }
-$('notesBody').addEventListener('change',e=>{const i=Number(e.target.dataset.i),k=e.target.dataset.k;if(k){notes[i][k]=e.target.value;saveNotes()}});
-$('notesBody').addEventListener('click',e=>{if(e.target.dataset.del!==undefined){notes.splice(Number(e.target.dataset.del),1);saveNotes()}});
-function download(name,content,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
-function csv(){const rows=[['N','Km','Tipo','Referencia','Detalle','Distancia desde anterior (m)','Segundo vídeo','Hora']];notes.forEach((n,i)=>rows.push([i+1,n.km,n.type,n.tag,n.detail||'',i?((Number(n.km)-Number(notes[i-1].km))*1000).toFixed(0):'',n.seconds,n.clock]));download('lluera-notas.csv','\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv;charset=utf-8')}
-function txt(){download('lluera-notas.txt',notes.map((n,i)=>`${i+1}. ${n.type} ${n.tag} · ${n.km} km${i?' · +'+((Number(n.km)-Number(notes[i-1].km))*1000).toFixed(0)+' m':''} · vídeo ${Number(n.seconds).toFixed(1)} s${n.detail?' · '+n.detail:''}`).join('\n'),'text/plain;charset=utf-8')}
+$('notesBody').addEventListener('change',e=>{let i=Number(e.target.dataset.i),k=e.target.dataset.k;if(!k)return;if(k==='confirmed')notes[i][k]=e.target.checked;else if(k==='tags')notes[i][k]=e.target.value.split(',').map(x=>x.trim()).filter(Boolean);else if(k==='km'){let old=notes[i].km,newKm=Number(e.target.value);notes[i].km=newKm;if(track.length){let near=track.reduce((a,b)=>Math.abs(b.km-newKm)<Math.abs(a.km-newKm)?b:a,track[0]);notes[i].lat=near.lat;notes[i].lon=near.lon;notes[i].acc=near.acc}}else notes[i][k]=e.target.value;save()});
+$('notesBody').addEventListener('click',e=>{
+ if(e.target.dataset.del!==undefined){notes.splice(Number(e.target.dataset.del),1);save();return}
+ if(e.target.dataset.jump!==undefined)jumpToNote(Number(e.target.dataset.jump));
+});
+function download(name,data,type){let u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+function xml(s){return String(s).replace(/[<>&'"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]))}
+function exportGPX(){
+ let w=notes.map((n,i)=>`<wpt lat="${n.lat}" lon="${n.lon}"><name>${xml(n.dir+'-'+n.curve+' '+n.km.toFixed(3)+'km')}</name><desc>${xml((n.tags||[]).join(', ')+' | '+n.utterance+' | precision GPS '+n.acc+'m')}</desc><type>Rally note</type></wpt>`).join('');
+ let trk=track.map(p=>`<trkpt lat="${p.lat}" lon="${p.lon}"><ele>0</ele><time>${new Date(p.ts).toISOString()}</time></trkpt>`).join('');
+ let g=`<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Lluera Notes" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${xml($('stageName').value||'Reconocimiento Lluera')}</name></metadata>${w}<trk><name>Recorrido GPS</name><trkseg>${trk}</trkseg></trk></gpx>`;
+ download('lluera-reconocimiento.gpx',g,'application/gpx+xml');
+}
+function exportCSV(){let rows=[['Km','Direccion','Curva','Referencias','Latitud','Longitud','Precision_m','Segundo_video','Frase_reconocida'],...notes.map(n=>[n.km,n.dir,n.curve,(n.tags||[]).join('|'),n.lat,n.lon,n.acc,n.videoSec,n.utterance])];download('lluera-notas.csv','\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv;charset=utf-8')}
+function printNotes(){let rows=notes.map(n=>`<tr><td>${n.km.toFixed(3)}</td><td><b>${n.dir}-${n.curve}</b></td><td>${(n.tags||[]).join(', ')}</td><td>${n.lat.toFixed(6)}, ${n.lon.toFixed(6)}</td></tr>`).join('');let win=window.open('','_blank');if(!win){alert('Permite ventanas emergentes para imprimir');return}win.document.write(`<html><head><title>Notas Lluera</title><style>body{font:14px Arial;padding:20px}h1{font-size:20px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #bbb;padding:8px;text-align:left}</style></head><body><h1>${$('stageName').value||'Reconocimiento'} · Lluera Rallye Team</h1><table><tr><th>Km</th><th>Nota</th><th>Referencias</th><th>GPS</th></tr>${rows}</table><script>window.print()<\/script></body></html>`);win.document.close()}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));if(b.dataset.tab==='notes')renderNotes()});
-$('prepareBtn').onclick=prepare;$('startBtn').onclick=startRecording;$('stopBtn').onclick=stopRecording;$('markBtn').onclick=mark;
-$('csvBtn').onclick=csv;$('txtBtn').onclick=txt;$('jsonBtn').onclick=()=>download('lluera-notas-backup.json',JSON.stringify({created:new Date().toISOString(),notes},null,2),'application/json');
-$('clearBtn').onclick=()=>{if(confirm('¿Borrar todas las referencias guardadas?')){notes=[];saveNotes()}};
-renderNotes();setDistance();
-if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+$('reviewAllBtn').onclick=()=>{notes.forEach(n=>n.confirmed=true);save()};
+$('unreviewBtn').onclick=()=>{notes.forEach(n=>n.confirmed=false);save()};
+$('prepareBtn').onclick=prepare;$('startBtn').onclick=startRec;$('stopBtn').onclick=stopRec;$('voiceBtn').onclick=()=>voiceOn?voiceStop():voiceStart();
+$('manualMark').onclick=()=>addNote({dir:$('direction').value,curve:$('radius').value,tags:$('tag').value?[ $('tag').value]:[],anchorMethod:'marca manual en GPS actual'},'manual');
+$('gpxBtn').onclick=exportGPX;$('csvBtn').onclick=exportCSV;$('jsonBtn').onclick=()=>download('lluera-sesion.json',JSON.stringify({stage:$('stageName').value,notes,track},null,2),'application/json');$('printBtn').onclick=printNotes;
+$('clearBtn').onclick=()=>{if(confirm('¿Borrar todas las notas y el recorrido GPS guardados?')){notes=[];track=[];distanceM=0;lastPos=null;save();updateHUD()}};
+renderNotes();updateHUD();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
 </body></html>
