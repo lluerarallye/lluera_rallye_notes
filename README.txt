@@ -43,3 +43,12 @@ V18 - DIAGNÓSTICO Y NORMALIZACIÓN DE AUDIO
 - Normaliza también el fragmento final al detener el reconocimiento.
 - El estado muestra tipo y número de muestras enviados a Whisper para facilitar diagnóstico.
 - No se ha podido probar la transcripción real en el Samsung; debe validarse en el dispositivo.
+
+
+V19 - AUDIO WAV Y CÁMARA PRIORITARIA
+- Whisper recibe cada fragmento como WAV local mediante URL de objeto; evita el camino de entrada Float32Array que seguía produciendo el error en el teléfono.
+- Revoca las URLs temporales después de transcribir.
+- La cámara ocupa ahora el 58% del ancho móvil y hasta el 67% de la altura disponible.
+- Reduce drásticamente tamaño, padding y altura de los botones.
+- Corrige la lista de precaché del service worker y cambia la caché a v19.
+- No se ha podido validar la transcripción ni el aspecto visual en el Samsung; es necesaria prueba real.
