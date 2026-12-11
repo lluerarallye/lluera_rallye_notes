@@ -161,9 +161,39 @@ main{width:100%;max-width:950px;flex:1;min-height:0;height:0;display:flex;flex-d
   #recordGrid button{font-size:10px;padding:7px 2px}
 }
 
+
+/* v32: interfaz en formato apaisado girada 90 grados sobre el móvil vertical */
+html,body{width:100%;height:100%;height:100dvh;overflow:hidden;margin:0}
+#rotatedApp{
+ position:fixed;top:0;left:100vw;
+ width:100dvh;height:100vw;
+ transform:rotate(90deg);transform-origin:top left;
+ display:flex;flex-direction:column;overflow:hidden;background:var(--bg)
+}
+#rotatedApp header{flex:0 0 48px;min-height:48px;padding:4px 12px}
+#rotatedApp main{flex:1;min-height:0;height:auto;width:100%;max-width:none;padding:6px 10px;overflow:hidden}
+#rotatedApp .tabs{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:6px}
+#rotatedApp .view{flex:1;min-height:0;overflow:hidden}
+#rotatedApp #recordGrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:10px;height:100%;min-height:0;align-items:stretch}
+#rotatedApp #recordGrid>div:first-child,#rotatedApp #recordGrid>div:last-child{min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:8px}
+#rotatedApp #recordGrid .videoWrap{width:100%;max-width:none;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#rotatedApp #recordGrid .videoWrap video{width:auto;height:100%;max-width:100%;max-height:100%;aspect-ratio:9/16;object-fit:contain}
+#rotatedApp #recordGrid .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 6px}
+#rotatedApp #recordGrid .stat{padding:7px 3px}
+#rotatedApp #recordGrid .stat b{font-size:16px}
+#rotatedApp #recordGrid .panel{padding:9px;margin:0}
+#rotatedApp #recordGrid .actions{display:flex;flex-direction:column;gap:7px}
+#rotatedApp #recordGrid .actions>*{width:100%;min-width:0;flex:initial}
+#rotatedApp #recordGrid button{font-size:13px;padding:9px 6px}
+#rotatedApp #recordGrid #coordsNow{font-size:12px;overflow-wrap:anywhere}
+#rotatedApp #recordGrid #recordStatus{font-size:11px}
+#rotatedApp #savedVideoPanel video{max-height:20vh!important}
+@media(max-height:420px){#rotatedApp header{flex-basis:42px;min-height:42px}#rotatedApp #recordGrid .panel{padding:6px}#rotatedApp #recordGrid button{font-size:11px;padding:6px 4px}#rotatedApp #recordGrid .stat b{font-size:13px}}
+
 </style>
 </head>
 <body>
+<div id="rotatedApp">
 <header><div class="brand"><img src="./lluera-logo.jpg" alt="Lluera Notes"><div><h1>LLUERA NOTES</h1></div></div><span class="pill" id="gpsStatus">GPS apagado</span></header>
 <main>
 <nav class="tabs"><button class="tab active" data-tab="record">Grabar</button><button class="tab" data-tab="review">Crear notas</button><button class="tab" data-tab="export">PDF</button><button class="tab" data-tab="help">Aclaraciones</button></nav>
@@ -196,6 +226,7 @@ main{width:100%;max-width:950px;flex:1;min-height:0;height:0;display:flex;flex-d
  </div>
 </section>
 </main>
+</div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);const STORE='lluera-notes-manual-v24';
