@@ -162,38 +162,53 @@ main{width:100%;max-width:950px;flex:1;min-height:0;height:0;display:flex;flex-d
 }
 
 
-/* v32: interfaz en formato apaisado girada 90 grados sobre el móvil vertical */
-html,body{width:100%;height:100%;height:100dvh;overflow:hidden;margin:0}
-#rotatedApp{
- position:fixed;top:0;left:100vw;
- width:100dvh;height:100vw;
- transform:rotate(90deg);transform-origin:top left;
- display:flex;flex-direction:column;overflow:hidden;background:var(--bg)
+/* v33: interfaz derecha; vista previa panorámica desde el móvil en vertical */
+@media(max-width:759px){
+  #recordGrid{
+    display:grid;
+    grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);
+    gap:8px;
+    align-items:stretch;
+    height:100%;
+    min-height:0;
+  }
+  #recordGrid>div:first-child,#recordGrid>div:last-child{
+    min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:7px
+  }
+  #recordGrid .videoWrap{
+    width:100%;max-width:none;flex:0 1 auto;min-height:0;
+    aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;
+    overflow:hidden;background:#000
+  }
+  #recordGrid .videoWrap video{
+    width:100%;height:100%;max-width:none;max-height:none;
+    aspect-ratio:16/9;object-fit:cover;background:#000
+  }
+  #recordGrid .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0 0 5px}
+  #recordGrid .stat{padding:6px 3px}
+  #recordGrid .stat b{font-size:15px}
+  #recordGrid .stat span{font-size:9px}
+  #recordGrid .panel{padding:7px;margin:0}
+  #recordGrid .actions{display:flex;flex-direction:column;gap:6px}
+  #recordGrid .actions>*{width:100%;min-width:0;flex:initial}
+  #recordGrid button{font-size:12px;padding:8px 4px}
+  #recordGrid #coordsNow{font-size:10px;overflow-wrap:anywhere}
+  #recordGrid #recordStatus{font-size:10px}
+  #recordGrid .overlay{padding:5px}
+  #recordGrid .overlay strong{font-size:17px}
+  #recordGrid .overlay span{font-size:9px}
+  #savedVideoPanel video{max-height:14dvh!important}
 }
-#rotatedApp header{flex:0 0 48px;min-height:48px;padding:4px 12px}
-#rotatedApp main{flex:1;min-height:0;height:auto;width:100%;max-width:none;padding:6px 10px;overflow:hidden}
-#rotatedApp .tabs{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:6px}
-#rotatedApp .view{flex:1;min-height:0;overflow:hidden}
-#rotatedApp #recordGrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:10px;height:100%;min-height:0;align-items:stretch}
-#rotatedApp #recordGrid>div:first-child,#rotatedApp #recordGrid>div:last-child{min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:8px}
-#rotatedApp #recordGrid .videoWrap{width:100%;max-width:none;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
-#rotatedApp #recordGrid .videoWrap video{width:auto;height:100%;max-width:100%;max-height:100%;aspect-ratio:9/16;object-fit:contain}
-#rotatedApp #recordGrid .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 6px}
-#rotatedApp #recordGrid .stat{padding:7px 3px}
-#rotatedApp #recordGrid .stat b{font-size:16px}
-#rotatedApp #recordGrid .panel{padding:9px;margin:0}
-#rotatedApp #recordGrid .actions{display:flex;flex-direction:column;gap:7px}
-#rotatedApp #recordGrid .actions>*{width:100%;min-width:0;flex:initial}
-#rotatedApp #recordGrid button{font-size:13px;padding:9px 6px}
-#rotatedApp #recordGrid #coordsNow{font-size:12px;overflow-wrap:anywhere}
-#rotatedApp #recordGrid #recordStatus{font-size:11px}
-#rotatedApp #savedVideoPanel video{max-height:20vh!important}
-@media(max-height:420px){#rotatedApp header{flex-basis:42px;min-height:42px}#rotatedApp #recordGrid .panel{padding:6px}#rotatedApp #recordGrid button{font-size:11px;padding:6px 4px}#rotatedApp #recordGrid .stat b{font-size:13px}}
+@media(max-width:380px){
+  #recordGrid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:5px}
+  #recordGrid .stat b{font-size:13px}
+  #recordGrid .panel{padding:5px}
+  #recordGrid button{font-size:10px;padding:7px 2px}
+}
 
 </style>
 </head>
 <body>
-<div id="rotatedApp">
 <header><div class="brand"><img src="./lluera-logo.jpg" alt="Lluera Notes"><div><h1>LLUERA NOTES</h1></div></div><span class="pill" id="gpsStatus">GPS apagado</span></header>
 <main>
 <nav class="tabs"><button class="tab active" data-tab="record">Grabar</button><button class="tab" data-tab="review">Crear notas</button><button class="tab" data-tab="export">PDF</button><button class="tab" data-tab="help">Aclaraciones</button></nav>
@@ -226,7 +241,6 @@ html,body{width:100%;height:100%;height:100dvh;overflow:hidden;margin:0}
  </div>
 </section>
 </main>
-</div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);const STORE='lluera-notes-manual-v24';
@@ -250,7 +264,7 @@ function startGps(){if(!navigator.geolocation){setStatus('Este navegador no ofre
  }updateGpsUI();if(recording&&Date.now()-lastPersist>15000){lastPersist=Date.now();persist();}
 },err=>{$('gpsStatus').textContent='GPS sin señal';$('liveCoords').textContent='GPS sin señal: '+err.message;setStatus('El GPS ha perdido señal. La grabación de vídeo y audio continúa.');},{enableHighAccuracy:true,maximumAge:1000,timeout:20000});}
 function stopGps(){if(gpsWatch!==null){navigator.geolocation.clearWatch(gpsWatch);gpsWatch=null;}$('gpsStatus').textContent='GPS detenido';}
-async function prepare(){try{if(!navigator.mediaDevices?.getUserMedia)throw new Error('El navegador no permite cámara/micrófono. Abre la app desde HTTPS en Chrome.');if(mediaStream)mediaStream.getTracks().forEach(t=>t.stop());mediaStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});const v=$('preview');v.srcObject=mediaStream;await v.play();if(!v.videoWidth)throw new Error('La cámara no ha entregado imagen.');startGps();$('start').disabled=false;$('prepare').disabled=true;setStatus('Cámara y micrófono preparados. Espera a que el GPS consiga precisión.');$('recordingState').textContent='Preparado';}catch(e){setStatus('No se pudo preparar: '+e.message);$('prepare').disabled=false;$('start').disabled=true;}}
+async function prepare(){try{if(!navigator.mediaDevices?.getUserMedia)throw new Error('El navegador no permite cámara/micrófono. Abre la app desde HTTPS en Chrome.');if(mediaStream)mediaStream.getTracks().forEach(t=>t.stop());mediaStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},aspectRatio:{ideal:16/9},frameRate:{ideal:30,max:30}},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});const v=$('preview');v.srcObject=mediaStream;await v.play();if(!v.videoWidth)throw new Error('La cámara no ha entregado imagen.');startGps();$('start').disabled=false;$('prepare').disabled=true;setStatus('Cámara y micrófono preparados. Espera a que el GPS consiga precisión.');$('recordingState').textContent='Preparado';}catch(e){setStatus('No se pudo preparar: '+e.message);$('prepare').disabled=false;$('start').disabled=true;}}
 async function startRecording(){if(recording)return;if(!mediaStream||mediaStream.getVideoTracks().every(t=>t.readyState!=='live')){setStatus('Prepara la cámara antes de grabar.');return;}if(!mediaStream.getAudioTracks().some(t=>t.readyState==='live')){setStatus('El micrófono no está activo. Vuelve a preparar cámara y micrófono.');return;}const candidates=['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm'];const mime=candidates.find(x=>MediaRecorder.isTypeSupported(x))||'';try{videoParts=[];videoBlob=null;recordStart=Date.now();lastPersist=0;const combined=new MediaStream([...mediaStream.getVideoTracks(),...mediaStream.getAudioTracks()]);mediaRecorder=mime?new MediaRecorder(combined,{mimeType:mime}):new MediaRecorder(combined);mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)videoParts.push(e.data)};mediaRecorder.onerror=e=>{setStatus('Error de grabación: '+(e.error?.message||'fallo de MediaRecorder'));};mediaRecorder.onstop=()=>{videoBlob=new Blob(videoParts,{type:mediaRecorder.mimeType||'video/webm'});if(videoUrl)URL.revokeObjectURL(videoUrl);videoUrl=URL.createObjectURL(videoBlob);$('savedVideo').src=videoUrl;$('savedVideoPanel').classList.remove('hidden');$('reviewVideo').src=videoUrl;$('recordingState').textContent='Vídeo guardado en memoria';$('recordStatus').textContent=`Grabación guardada (${(videoBlob.size/1048576).toFixed(1)} MB). Descárgala para conservarla.`;persist();renderNotes();};mediaRecorder.start(2000);recording=true;$('start').disabled=true;$('stop').disabled=false;$('prepare').disabled=true;$('recordingState').textContent='GRABANDO';setStatus('Grabando vídeo y audio originales. El GPS funciona por separado; no hay reconocimiento ni procesamiento de audio.');if('wakeLock'in navigator){try{wakeLock=await navigator.wakeLock.request('screen')}catch(e){}}}catch(e){recording=false;setStatus('No se pudo iniciar MediaRecorder: '+e.message);}}
 function stopRecording(){if(!recording)return;recording=false;$('stop').disabled=true;$('recordingState').textContent='Finalizando archivo…';if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop();if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null;}persist();$('start').disabled=false;$('prepare').disabled=false;setStatus('Cerrando el archivo de vídeo y audio…');}
 function zeroGps(){distanceM=0;lastFix=currentFix&&currentFix.acc<=35?currentFix:null;if(lastFix)track.push({...lastFix,km:0});updateGpsUI();persist();$('recordStatus').textContent='Kilometraje reiniciado a 0.000 km. El historial GPS anterior se conserva.';}
