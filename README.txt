@@ -52,3 +52,12 @@ V19 - AUDIO WAV Y CÁMARA PRIORITARIA
 - Reduce drásticamente tamaño, padding y altura de los botones.
 - Corrige la lista de precaché del service worker y cambia la caché a v19.
 - No se ha podido validar la transcripción ni el aspecto visual en el Samsung; es necesaria prueba real.
+
+
+V20 - GRABACIÓN DIRECTA DE CÁMARA
+- Se elimina canvas.captureStream como fuente de vídeo de la grabación.
+- MediaRecorder graba directamente las pistas originales de cámara y micrófono.
+- La vista previa llama explícitamente a video.play() y comprueba que la cámara entregue dimensiones reales.
+- El GPS y las notas siguen guardándose en la aplicación, pero en esta versión no se incrustan sobre el archivo de vídeo; se prioriza recuperar vídeo estable.
+- Se mantiene la integración Whisper de v19 (entrada WAV temporal); la transcripción todavía requiere validación real en el Samsung.
+- Se actualiza la caché a v20.

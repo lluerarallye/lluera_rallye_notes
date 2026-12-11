@@ -19,7 +19,7 @@ main{max-width:900px;margin:auto;padding:9px}
 #cameraLayout{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .videoBox{position:relative;width:min(100%,390px);margin:auto;aspect-ratio:9/16;background:#000;border-radius:10px;overflow:hidden;max-height:58vh}
 video{width:100%;height:100%;object-fit:contain;background:#000}
-#overlay{position:absolute;top:9px;left:9px;right:9px;background:#000b;padding:7px 9px;border-radius:7px;font-weight:800;text-shadow:0 1px 2px #000;pointer-events:none}
+#overlay{position:absolute;z-index:3;top:9px;left:9px;right:9px;background:#000b;padding:7px 9px;border-radius:7px;font-weight:800;text-shadow:0 1px 2px #000;pointer-events:none}
 #overlayKm{font-size:22px}#overlayGps{font-size:11px;font-weight:650;overflow-wrap:anywhere}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.stat{background:#0d192a;border-radius:8px;padding:7px}.stat b{display:block;font-size:17px;font-variant-numeric:tabular-nums}.stat span{font-size:10px;color:var(--muted)}
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:7px}
@@ -295,20 +295,24 @@ function gpsStart(){
 }
 async function prepare(){
  try{
+  if(paintFrame){cancelAnimationFrame(paintFrame);paintFrame=null;}
   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:720},height:{ideal:1280},aspectRatio:{ideal:9/16}},audio:true});
-  $('preview').srcObject=stream;await new Promise(r=>{if($('preview').readyState>=1)r();else $('preview').onloadedmetadata=r});
-  canvas=document.createElement('canvas');canvas.width=720;canvas.height=1280;let ctx=canvas.getContext('2d');
-  const paint=()=>{let v=$('preview'),w=v.videoWidth||720,h=v.videoHeight||1280;ctx.fillStyle='#000';ctx.fillRect(0,0,720,1280);let sc=Math.min(720/w,1280/h),dw=w*sc,dh=h*sc;ctx.drawImage(v,(720-dw)/2,(1280-dh)/2,dw,dh);
-   ctx.fillStyle='#000b';ctx.fillRect(14,14,692,105);ctx.fillStyle='#fff';ctx.font='bold 42px system-ui';ctx.fillText(km()+' km',28,61);ctx.font='bold 22px system-ui';let t='GPS: '+coordText();while(ctx.measureText(t).width>650&&t.length>10)t=t.slice(0,-2)+'…';ctx.fillText(t,28,96);paintFrame=requestAnimationFrame(paint)};
-  paint();gpsStart();$('startBtn').disabled=false;$('recordStatus').textContent='Cámara preparada. Carga el motor de voz y después podrás activarlo.';
+  const preview=$('preview');preview.srcObject=stream;preview.muted=true;preview.playsInline=true;
+  await new Promise((resolve,reject)=>{if(preview.readyState>=1)resolve();else{preview.onloadedmetadata=resolve;preview.onerror=()=>reject(new Error('No se pudo iniciar la vista previa de cámara'));}});
+  await preview.play();
+  if(!preview.videoWidth||!preview.videoHeight)throw new Error('La cámara no está entregando imagen.');
+  gpsStart();$('startBtn').disabled=false;$('recordStatus').textContent='Cámara activa. Imagen en directo y GPS preparados.';
   $('prepareBtn').disabled=true;
  }catch(e){$('recordStatus').textContent='No se pudo preparar cámara: '+e.message}
 }
 function startRec(){
- if(!canvas||!stream)return;
- chunks=[];recordStart=Date.now();let tracks=[...canvas.captureStream(25).getVideoTracks(),...stream.getAudioTracks()];composite=new MediaStream(tracks);
- let mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')?'video/webm;codecs=vp8,opus':'video/webm';
- try{recorder=new MediaRecorder(composite,{mimeType:mime})}catch(e){$('recordStatus').textContent='No se puede grabar en este navegador: '+e.message;return}
+ if(!stream||!stream.getVideoTracks().some(t=>t.readyState==='live')){$('recordStatus').textContent='No hay una pista de vídeo de cámara activa.';return}
+ chunks=[];recordStart=Date.now();
+ composite=new MediaStream([...stream.getVideoTracks(),...stream.getAudioTracks()]);
+ const mimeCandidates=['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm'];
+ const mime=mimeCandidates.find(t=>MediaRecorder.isTypeSupported(t))||'';
+ try{recorder=mime?new MediaRecorder(composite,{mimeType:mime}):new MediaRecorder(composite)}catch(e){$('recordStatus').textContent='No se puede grabar en este navegador: '+e.message;return}
+ recorder.onerror=e=>{$('recordStatus').textContent='Error de grabación: '+(e.error?.message||'fallo de MediaRecorder');};
  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
  recorder.onstop=()=>{
   const blob=new Blob(chunks,{type:recorder.mimeType});
@@ -323,7 +327,7 @@ function startRec(){
 };
  recorder.start(1000);$('startBtn').disabled=true;$('stopBtn').disabled=false;$('recordStatus').textContent='Grabando vídeo vertical y audio.';
 }
-function stopRec(){if(recorder&&recorder.state!=='inactive')recorder.stop();$('stopBtn').disabled=true;$('startBtn').disabled=false;$('recordStatus').textContent='Grabación detenida.'}
+function stopRec(){if(recorder&&recorder.state!=='inactive')recorder.stop();$('stopBtn').disabled=true;$('startBtn').disabled=false;$('recordStatus').textContent='Grabación detenida. El GPS y las notas quedan guardados por separado.'}
 function addNote(data,source='manual'){
  const f=data.fix||currentFix;if(!f){$('recordStatus').textContent='Aún no hay posición GPS válida; no se ha creado la nota.';return}
  const note={id:Date.now()+Math.random(),dir:data.dir||'D',curve:data.curve||'3',tags:[...new Set(data.tags||[])],km:Number(data.km??(distanceM/1000)),lat:f.lat,lon:f.lon,acc:f.acc,ts:f.ts,voiceTs:data.voiceTs||f.ts,videoSec:recordStart?Math.max(0,((data.voiceTs||Date.now())-recordStart)/1000):0,source,utterance:data.utterance||'',confirmed:false,anchorMethod:data.anchorMethod||'posición GPS actual'};
