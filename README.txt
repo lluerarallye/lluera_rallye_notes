@@ -1,38 +1,38 @@
-LLUERA NOTES v8 — VÍDEO EN LA APP Y EXPORTACIÓN SOLO PDF
+LLUERA NOTES v9 — MOTOR LOCAL DE VOZ VOSK (INTEGRACIÓN EXPERIMENTAL)
 
-CAMBIOS SOLICITADOS:
-- La exportación final de las notas es únicamente PDF. Se ha quitado la exportación GPX, CSV y JSON de la interfaz.
-- Al detener la grabación, el vídeo NO se descarga automáticamente.
-- Al terminar, el vídeo aparece dentro de la aplicación con controles para reproducirlo.
-- El botón «Descargar vídeo» permite descargarlo solo cuando el usuario lo decide.
-- El vídeo de la sesión se vincula también al visor de segunda pasada para saltar al instante asociado a cada nota.
-- Si se vuelve a abrir la aplicación más tarde, se puede cargar manualmente un vídeo anterior desde el selector de vídeo de la segunda pasada.
+CAMBIO PRINCIPAL:
+- Se sustituye SpeechRecognition / webkitSpeechRecognition del navegador por Vosk-Browser (WebAssembly).
+- Utiliza el mismo flujo de audio del micrófono que ya está abierto para grabar el vídeo; no solicita un segundo micrófono.
+- El audio se procesa en el dispositivo después de descargar el motor y el modelo español.
+- El modelo español pequeño de Vosk ocupa aproximadamente 39 MB. La primera descarga requiere conexión; después Vosk trabaja localmente.
+- La interfaz separa «Preparar reconocimiento» de «Activar voz» y no muestra «escuchando» hasta que el motor se haya cargado.
 
-FUNCIONES CONSERVADAS:
-- Grabación vertical 9:16 con cámara trasera y audio.
-- GPS, distancia acumulada, coordenadas y precisión.
-- Reconocimiento de voz si el navegador lo soporta.
-- Nomenclatura Lluera D/I y G/2/3/4/5.
-- Asociación aproximada al cambio de rumbo GPS anterior a la voz.
-- Referencias adicionales asociadas a la última curva.
-- Segunda pasada: revisar vídeo, saltar a cada nota, editar km, dirección, curva y referencias, marcar revisada.
-- Guardado local de notas y track.
+USO:
+1. Abre Lluera Notes desde HTTPS y con conexión a internet la primera vez.
+2. Pulsa «Preparar cámara + GPS» para conceder permisos de cámara y micrófono.
+3. En Reconocimiento de voz, pulsa «Preparar reconocimiento». Espera a que descargue y cargue Vosk y el modelo español.
+4. Pulsa «Activar voz».
+5. Inicia el vídeo. Di «derecha tres», «izquierda gancho» o referencias.
+6. Comprueba la transcripción antes de usarlo en un reconocimiento real.
 
-CÓMO EXPORTAR EL PDF:
-1. Abre la pestaña Exportar.
-2. Pulsa «Exportar notas en PDF».
-3. En el diálogo de impresión de Android/Chrome, elige «Guardar como PDF» y guarda el documento.
+COSTE Y PRIVACIDAD:
+- No usa API de pago ni servidor de transcripción.
+- La descarga inicial del motor y del modelo es gratuita; el tráfico de datos móviles depende de tu tarifa.
+- Tras descargar el modelo, la inferencia de voz se ejecuta localmente en el teléfono.
+- El script Vosk-Browser se carga desde jsDelivr y el modelo desde el servidor oficial Vosk. Se necesita internet para la primera carga, salvo que el navegador conserve la caché.
 
-IMPORTANTE:
-- El PDF se genera mediante la función de impresión del navegador; Android/Chrome debe ofrecer «Guardar como PDF».
-- El vídeo se mantiene en memoria de la página mientras la app siga abierta. Si cierras o recargas la app, el objeto temporal puede perderse; descarga el vídeo si quieres conservarlo fuera de la sesión.
-- No se utiliza API ni servicio de pago.
-- Esta versión todavía no incorpora IA visual local. La detección automática de curvas sigue siendo una heurística GPS.
-- El reconocimiento de voz del navegador puede requerir conexión y no se garantiza completamente offline.
-- No se ha probado en carretera ni validado en el Samsung del usuario.
+LIMITACIONES / HONESTIDAD:
+- Esta integración no se ha podido ejecutar ni probar en el Samsung del usuario desde este entorno.
+- El modelo pequeño de español está publicado por Vosk como modelo ligero para móviles; su precisión con ruido de motor, copiloto y rally debe validarse en carretera.
+- La página oficial informa que los modelos pequeños rondan 50 MB y requieren aproximadamente 300 MB de memoria en ejecución. El modelo español pequeño figura con 39 MB. Ver https://alphacephei.com/vosk/models
+- La biblioteca Vosk-Browser documenta el uso de WebAssembly, AudioBuffer y el evento de resultados. Ver https://github.com/lichess-org/vosk-browser
+- La URL del paquete tar.gz del modelo debe estar disponible en el servidor Vosk. Si falla la descarga, el estado de la app mostrará el error; no simula que escucha.
+- El navegador puede suspender procesos si la pantalla se apaga o la app queda en segundo plano.
+- No se garantiza rendimiento en tiempo real hasta probarlo en el dispositivo.
+
+RESTO DE FUNCIONES:
+Mantiene grabación de vídeo vertical, GPS, notas, revisión de vídeo, corrección de kilometraje y exportación PDF. No incorpora todavía IA visual para detectar curvas.
 
 INSTALACIÓN:
-1. Descomprime el ZIP.
-2. Sustituye los archivos anteriores de GitHub Pages por index.html, manifest.webmanifest, sw.js, lluera-logo.jpg y README.txt.
-3. Abre la URL HTTPS. Cierra la PWA anterior y vuelve a abrirla. Si mantiene la caché antigua, limpia los datos del sitio o reinstala la PWA.
+Descomprime el ZIP y sustituye los archivos de GitHub Pages por index.html, manifest.webmanifest, sw.js, lluera-logo.jpg y README.txt.
 No se ha publicado automáticamente en GitHub.
