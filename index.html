@@ -73,7 +73,13 @@ main{width:100%;max-width:950px;flex:1;min-height:0;height:0;display:flex;flex-d
  header{min-height:52px}
  .brand img{width:64px;height:34px}
  #review .videoWrap video{height:19dvh;max-height:19dvh}
- #recordGrid .videoWrap video{height:21dvh;max-height:21dvh}
+ #recordGrid .videoWrap{width:100%;max-width:none;display:flex;align-items:center;justify-content:center;flex:1;min-height:0}
+#recordGrid .videoWrap video{width:auto;max-width:100%;height:40dvh;max-height:40dvh;aspect-ratio:9/16;object-fit:contain}
+#recordGrid>div:first-child{flex:1.25}
+#recordGrid>div:last-child{flex:0.9}
+@media(max-width:420px){
+ #recordGrid .videoWrap video{height:38dvh;max-height:38dvh}
+}
 }
 
 
@@ -83,6 +89,77 @@ main{width:100%;max-width:950px;flex:1;min-height:0;height:0;display:flex;flex-d
 .stageNameRow input{min-width:0}
 .stageNameRow .stageAction{width:112px}
 @media(max-width:420px){.stageNameRow .stageAction{width:94px}.stageNameRow button{font-size:11px;padding:7px 3px}}
+
+
+/* v30: vista de cámara ampliada aprovechando el alto libre */
+#record{min-height:0}
+#recordGrid{height:100%;min-height:0}
+#recordGrid>div:first-child .videoWrap{min-height:0}
+#recordGrid .videoWrap video{border-radius:8px}
+
+
+/* v31: modo apaisado de interfaz en móvil vertical; vídeo sigue vertical 9:16 */
+@media(max-width:759px){
+  #recordGrid{
+    display:grid;
+    grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+    gap:7px;
+    align-items:stretch;
+    height:100%;
+  }
+  #recordGrid>div:first-child,
+  #recordGrid>div:last-child{
+    min-width:0;
+    min-height:0;
+    flex:initial;
+  }
+  #recordGrid>div:first-child{
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+  }
+  #recordGrid .videoWrap{
+    width:100%;
+    max-width:none;
+    flex:0 1 auto;
+    min-height:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  #recordGrid .videoWrap video{
+    width:100%;
+    height:auto;
+    max-height:57dvh;
+    max-width:100%;
+    aspect-ratio:9/16;
+    object-fit:contain;
+  }
+  #recordGrid>div:last-child{
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:7px;
+  }
+  #recordGrid .panel{padding:7px}
+  #recordGrid .stats{grid-template-columns:1fr;gap:4px;margin:0 0 5px}
+  #recordGrid .stat{padding:4px 2px}
+  #recordGrid .stat b{font-size:14px}
+  #recordGrid .stat span{font-size:9px}
+  #recordGrid #coordsNow{font-size:10px;overflow-wrap:anywhere}
+  #recordGrid button{font-size:11px;padding:8px 4px;min-width:0}
+  #recordGrid .actions{display:flex;flex-direction:column;gap:5px}
+  #recordGrid .actions>*{width:100%;flex:initial}
+  #recordGrid #recordingState{font-size:10px;padding:4px 6px}
+  #recordGrid #recordStatus{font-size:10px}
+  #savedVideoPanel video{max-height:14dvh!important}
+}
+@media(max-width:380px){
+  #recordGrid{grid-template-columns:minmax(0,1fr) minmax(0,.92fr);gap:5px}
+  #recordGrid .panel{padding:5px}
+  #recordGrid .stat b{font-size:12px}
+  #recordGrid button{font-size:10px;padding:7px 2px}
+}
 
 </style>
 </head>
