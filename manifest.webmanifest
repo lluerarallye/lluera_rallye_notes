@@ -1,3 +1,11 @@
 {
-  "name":"Lluera Rallye Team","short_name":"Lluera Team","start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#101820","theme_color":"#101820","description":"Notas de rally, reconocimiento en vídeo y regularidad GPS"
+  "name": "Lluera Notes",
+  "short_name": "Lluera Notes",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0b1220",
+  "theme_color": "#111827",
+  "icons": []
 }
