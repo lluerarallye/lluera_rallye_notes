@@ -22,25 +22,102 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .danger{background:#8f171d!important;border-color:#c92a32!important;color:#fff}
 #recordStatus{border-left:3px solid #d71920;padding-left:8px}
 
+
+/* v28: interfaz fija y compacta para evitar desplazamiento de toda la página */
+html,body{height:100%;height:100dvh;overflow:hidden}
+body{display:flex;flex-direction:column}
+header{flex:0 0 auto;min-height:58px;padding:5px 10px}
+.brand img{width:72px;height:38px}
+h1{font-size:16px}
+main{width:100%;max-width:950px;flex:1;min-height:0;height:0;display:flex;flex-direction:column;padding:6px 8px;overflow:hidden}
+.tabs{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 0 6px}
+.tabs .tab{min-width:0;padding:8px 3px;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.view{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:6px}
+.view.hidden{display:none!important}
+.panel{margin:0;padding:8px;border-radius:10px}
+.muted{display:none}
+#recordGrid{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+#recordGrid>div{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}
+.videoWrap{width:auto;max-width:100%;flex:1;min-height:0}
+.videoWrap video{max-height:24dvh;height:24dvh;aspect-ratio:9/16}
+#recordGrid .stats{margin:0 0 6px;gap:4px}
+#recordGrid .stat{padding:5px 2px}
+#recordGrid .stat b{font-size:15px}
+#recordGrid .panel{padding:7px;margin:0}
+#recordGrid .actions{gap:5px}
+#recordGrid button{padding:8px 5px;font-size:12px}
+#recordGrid #recordStatus{margin:4px 0;min-height:0;font-size:11px}
+#savedVideoPanel video{max-height:16dvh!important}
+#review{gap:6px}
+#review>.panel:first-child{flex:0 0 auto;padding:7px}
+#review .videoWrap{margin-top:5px!important}
+#review .videoWrap video{height:22dvh;max-height:22dvh}
+#review>.panel:nth-child(2){flex:0 0 auto}
+#review>.panel:nth-child(2) .row{gap:5px;margin-top:5px!important}
+#review input,#review select{padding:7px;font-size:13px}
+#review .field label{font-size:10px}
+#review button{padding:8px;font-size:13px}
+#review>.panel:nth-child(3){flex:1;min-height:0;display:flex;flex-direction:column}
+#review .tableWrap{flex:1;min-height:0;overflow:auto}
+#notesTable{font-size:12px}
+#notesTable th,#notesTable td{padding:5px 4px}
+#export .panel{flex:0 0 auto}
+#help .helpPanel{height:100%;display:flex;flex-direction:column;min-height:0}
+.helpList{overflow:auto;min-height:0;margin-top:6px}
+.helpList>div{padding:7px 2px;border-top:1px solid var(--line)}
+.helpList strong{font-size:13px}
+.helpList p{display:block;color:var(--muted);font-size:12px;line-height:1.35;margin:3px 0 0}
+@media(max-width:420px){
+ main{padding:5px}
+ .tabs .tab{font-size:11px;padding:7px 1px}
+ header{min-height:52px}
+ .brand img{width:64px;height:34px}
+ #review .videoWrap video{height:19dvh;max-height:19dvh}
+ #recordGrid .videoWrap video{height:21dvh;max-height:21dvh}
+}
+
+
+/* v29: nombre de tramo integrado en Crear notas; menú Ajustes eliminado */
+.stageNameRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.stageNameRow .field{min-width:0}
+.stageNameRow input{min-width:0}
+.stageNameRow .stageAction{width:112px}
+@media(max-width:420px){.stageNameRow .stageAction{width:94px}.stageNameRow button{font-size:11px;padding:7px 3px}}
+
 </style>
 </head>
 <body>
-<header><div class="brand"><img src="./lluera-logo.jpg" alt="Lluera Notes"><div><h1>LLUERA NOTES</h1><small>Grabación y notas manuales de reconocimiento</small></div></div><span class="pill" id="gpsStatus">GPS apagado</span></header>
+<header><div class="brand"><img src="./lluera-logo.jpg" alt="Lluera Notes"><div><h1>LLUERA NOTES</h1></div></div><span class="pill" id="gpsStatus">GPS apagado</span></header>
 <main>
-<nav class="tabs"><button class="tab active" data-tab="record">Grabar</button><button class="tab" data-tab="review">Crear notas</button><button class="tab" data-tab="export">PDF</button><button class="tab" data-tab="settings">Ajustes</button></nav>
+<nav class="tabs"><button class="tab active" data-tab="record">Grabar</button><button class="tab" data-tab="review">Crear notas</button><button class="tab" data-tab="export">PDF</button><button class="tab" data-tab="help">Aclaraciones</button></nav>
 <section id="record" class="view"><div id="recordGrid"><div>
  <div class="videoWrap"><video id="preview" autoplay muted playsinline></video><div class="overlay"><strong id="liveKm">0.000 km</strong><span id="liveCoords">GPS esperando señal…</span></div></div>
  <div id="recordStatus" class="muted">Prepara cámara y GPS antes de grabar.</div>
  <div id="savedVideoPanel" class="panel hidden"><b>Vídeo grabado</b><video id="savedVideo" controls playsinline style="display:block;width:100%;max-height:48vh;background:#000;margin-top:8px"></video><button id="downloadVideo" class="primary" style="width:100%;margin-top:8px">Descargar vídeo</button><p class="muted">El vídeo permanece en memoria mientras no cierres o recargues la aplicación. Descárgalo si quieres conservarlo.</p></div>
  </div><div>
  <div class="panel"><div class="stats"><div class="stat"><span>DISTANCIA</span><b id="distanceNow">0.000</b><span>km</span></div><div class="stat"><span>VELOCIDAD</span><b id="speedNow">—</b><span>km/h</span></div><div class="stat"><span>PRECISIÓN GPS</span><b id="accuracyNow">—</b><span>metros</span></div></div><div><span class="muted">Coordenadas actuales</span><div id="coordsNow" style="font-variant-numeric:tabular-nums">—</div></div><button id="zeroGps" style="width:100%;margin-top:9px">Poner kilometraje a 0.000</button></div>
- <div class="panel"><div class="actions"><button id="prepare" class="primary">Preparar cámara + GPS</button><button id="start" class="primary" disabled>Iniciar grabación</button><button id="stop" class="danger" disabled>Detener y guardar</button></div><p class="muted">Se usa una sola grabación de cámara y micrófono, sin Whisper ni análisis durante el tramo. El GPS se registra aparte y se sincroniza con el vídeo al reproducirlo.</p><div id="recordingState" class="pill">En espera</div></div>
+ <div class="panel"><div class="actions"><button id="prepare" class="primary">Preparar cámara + GPS</button><button id="start" class="primary" disabled>Iniciar grabación</button><button id="stop" class="danger" disabled>Detener y guardar</button></div><div id="recordingState" class="pill">En espera</div></div>
  </div></div></section>
-<section id="review" class="view hidden"><div class="panel"><b>Revisar el vídeo y crear notas manualmente</b><p class="muted">Carga el vídeo grabado o utiliza el que sigue en memoria. Reproduce, pausa en la referencia y escribe el kilometraje exacto. También puedes saltar a un segundo concreto.</p><input id="videoFile" type="file" accept="video/*"><div class="videoWrap" style="margin-top:10px"><video id="reviewVideo" controls playsinline></video><div class="overlay"><strong id="reviewKm">— km</strong><span id="reviewCoords">Posición GPS del vídeo</span></div></div><div class="row" style="margin-top:8px"><div class="field"><label>Ir al segundo del vídeo</label><input id="seekSeconds" type="number" min="0" step="0.1" placeholder="Ej. 35.5"></div><div class="field" style="justify-content:end"><button id="seekBtn">Ir al segundo</button></div></div></div>
- <div class="panel"><b>Nueva nota</b><div class="row" style="margin-top:8px"><div class="field"><label>Dirección</label><select id="noteDir"><option value="D">Derecha (D)</option><option value="I">Izquierda (I)</option><option value="R">Recta</option></select></div><div class="field"><label>Curva</label><select id="noteCurve"><option value="G">G · Gancho</option><option value="2">2 · Muy cerrada</option><option value="3" selected>3 · Cerrada</option><option value="4">4 · Abierta</option><option value="5">5 · Muy abierta</option></select></div></div><div class="row" style="margin-top:8px"><div class="field"><label>Referencia adicional</label><select id="noteTag"><option value="">Ninguna</option><option>Salida</option><option>Meta</option><option>Rasante</option><option>Corta</option><option>Larga</option><option>Se cierra</option><option>Se abre</option><option>No cortar</option><option>Frenar</option><option>Puente</option><option>Peligro</option><option>Cruce</option><option>Agua</option><option>Gravilla</option><option>Barro</option><option>Baches</option><option value="__OTHER__">Otros</option></select><input id="noteTagOther" type="text" maxlength="80" placeholder="Escribe la referencia" style="display:none;margin-top:6px"></div><div class="field"><label>Kilometraje manual (km)</label><input id="noteKm" type="number" min="0" step="0.001" placeholder="Ej. 1.430"></div></div><div class="row" style="margin-top:8px"><div class="field"><label>Segundo del vídeo (automático al pausar)</label><input id="noteSecond" type="number" min="0" step="0.1" placeholder="—"></div><div class="field" style="justify-content:end"><button id="useVideoPosition">Usar posición actual</button></div></div><button id="addManualNote" class="primary" style="width:100%;margin-top:10px">Crear nota</button><p class="muted">La nota se guarda con el kilometraje que introduzcas. Si el vídeo tiene GPS asociado, se añade también la coordenada más cercana en el tiempo.</p></div>
- <div class="panel"><b>Referencias y distancias</b><p class="muted">La distancia entre referencias se calcula automáticamente restando los kilometrajes consecutivos, ordenadas por kilometraje (precisión de 1 metro) y, si coinciden, por segundo del vídeo.</p><div class="tableWrap"><table id="notesTable"><thead><tr><th>Km</th><th>Dist. desde anterior</th><th>Nota</th><th>Referencia</th><th>Vídeo</th><th></th></tr></thead><tbody id="notesBody"></tbody></table></div></div></section>
-<section id="export" class="view hidden"><div class="panel"><b>Exportar notas</b><p class="muted">El documento PDF se genera con las notas ordenadas por kilometraje y, cuando coinciden al metro, por segundo del vídeo.</p><button id="makePdf" class="primary" style="width:100%">Generar PDF / Imprimir</button></div></section>
-<section id="settings" class="view hidden"><div class="panel"><b>Ajustes del tramo</b><div class="field" style="margin-top:8px"><label>Nombre del tramo</label><input id="stageName" placeholder="Ej. Tramo de pruebas"></div><p class="muted">El kilometraje GPS es una estimación basada en posiciones válidas del móvil. La precisión depende del receptor, cobertura, ubicación del teléfono y condiciones del tramo. No se puede garantizar que el GPS no pierda señal; si ocurre, la app conserva la última medición válida y señala la pérdida.</p><button id="clearSession" class="danger" style="width:100%">Borrar notas y recorrido GPS</button></div></section>
+<section id="review" class="view hidden"><div class="panel"><b>Revisar el vídeo y crear notas manualmente</b>
+ <div class="row stageNameRow" style="margin-top:6px;align-items:end">
+  <div class="field"><label>Nombre del tramo / archivo</label><input id="stageName" placeholder="Ej. Tramo de pruebas"></div>
+  <div class="field stageAction"><button id="clearSession" class="danger" style="width:100%">Borrar sesión</button></div>
+ </div><input id="videoFile" type="file" accept="video/*"><div class="videoWrap" style="margin-top:10px"><video id="reviewVideo" controls playsinline></video><div class="overlay"><strong id="reviewKm">— km</strong><span id="reviewCoords">Posición GPS del vídeo</span></div></div><div class="row" style="margin-top:8px"><div class="field"><label>Ir al segundo del vídeo</label><input id="seekSeconds" type="number" min="0" step="0.1" placeholder="Ej. 35.5"></div><div class="field" style="justify-content:end"><button id="seekBtn">Ir al segundo</button></div></div></div>
+ <div class="panel"><b>Nueva nota</b><div class="row" style="margin-top:8px"><div class="field"><label>Dirección</label><select id="noteDir"><option value="D">Derecha (D)</option><option value="I">Izquierda (I)</option><option value="R">Recta</option></select></div><div class="field"><label>Curva</label><select id="noteCurve"><option value="G">G · Gancho</option><option value="2">2 · Muy cerrada</option><option value="3" selected>3 · Cerrada</option><option value="4">4 · Abierta</option><option value="5">5 · Muy abierta</option></select></div></div><div class="row" style="margin-top:8px"><div class="field"><label>Referencia adicional</label><select id="noteTag"><option value="">Ninguna</option><option>Salida</option><option>Meta</option><option>Rasante</option><option>Corta</option><option>Larga</option><option>Se cierra</option><option>Se abre</option><option>No cortar</option><option>Frenar</option><option>Puente</option><option>Peligro</option><option>Cruce</option><option>Agua</option><option>Gravilla</option><option>Barro</option><option>Baches</option><option value="__OTHER__">Otros</option></select><input id="noteTagOther" type="text" maxlength="80" placeholder="Escribe la referencia" style="display:none;margin-top:6px"></div><div class="field"><label>Kilometraje manual (km)</label><input id="noteKm" type="number" min="0" step="0.001" placeholder="Ej. 1.430"></div></div><div class="row" style="margin-top:8px"><div class="field"><label>Segundo del vídeo (automático al pausar)</label><input id="noteSecond" type="number" min="0" step="0.1" placeholder="—"></div><div class="field" style="justify-content:end"><button id="useVideoPosition">Usar posición actual</button></div></div><button id="addManualNote" class="primary" style="width:100%;margin-top:10px">Crear nota</button></div>
+ <div class="panel"><b>Referencias y distancias</b><div class="tableWrap"><table id="notesTable"><thead><tr><th>Km</th><th>Dist. desde anterior</th><th>Nota</th><th>Referencia</th><th>Vídeo</th><th></th></tr></thead><tbody id="notesBody"></tbody></table></div></div></section>
+<section id="export" class="view hidden"><div class="panel"><b>Exportar notas</b><button id="makePdf" class="primary" style="width:100%">Generar PDF / Imprimir</button></div></section>
+
+<section id="help" class="view hidden">
+ <div class="panel helpPanel"><b>Aclaraciones</b>
+  <div class="helpList">
+   <div><strong>Grabación</strong><p>Se utiliza una sola grabación de cámara y micrófono. No hay Whisper ni análisis durante el tramo. El GPS se registra aparte y se sincroniza con el vídeo al reproducirlo.</p></div>
+   <div><strong>GPS y kilometraje</strong><p>El kilometraje GPS es una estimación basada en posiciones válidas del móvil. La precisión depende del receptor, la cobertura, la ubicación del teléfono y las condiciones del tramo. Si se pierde la señal, la app conserva la última medición válida y señala la pérdida.</p></div>
+   <div><strong>Crear notas</strong><p>Carga el vídeo grabado o utiliza el que sigue en memoria. Reproduce y pausa en la referencia; introduce el kilometraje exacto o salta a un segundo concreto. Si hay GPS asociado, se añade la coordenada más cercana en el tiempo.</p></div>
+   <div><strong>Orden y distancias</strong><p>Las notas se ordenan por kilometraje con precisión de un metro y, si coinciden, por segundo del vídeo. La distancia desde la referencia anterior se calcula automáticamente.</p></div>
+   <div><strong>PDF</strong><p>El documento PDF se genera con las notas ordenadas por kilometraje y, cuando coinciden al metro, por segundo del vídeo.</p></div>
+  </div>
+ </div>
+</section>
 </main>
 <script>
 'use strict';
