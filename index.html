@@ -67,6 +67,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
      <div class="stat"><span>VELOCIDAD</span><b id="speedNow">—</b><span>km/h</span></div>
      <div class="stat"><span>PRECISIÓN</span><b id="accuracyNow">—</b><span>metros</span></div>
     </div>
+    <button id="resetGpsBtn" style="width:100%;margin-top:8px">Poner GPS a 0.000 km</button>
+    <p class="muted" id="gpsResetStatus">El contador se inicia al comenzar un tramo nuevo.</p>
    </div>
    <div class="panel">
     <div class="controls">
@@ -150,6 +152,20 @@ function coordText(){return currentFix?`${currentFix.lat.toFixed(6)}, ${currentF
 function updateHUD(){$('kmNow').textContent=km();$('overlayKm').textContent=km()+' km';$('overlayGps').textContent='GPS: '+coordText()}
 function save(){localStorage.setItem('lluera-v7-notes',JSON.stringify(notes));localStorage.setItem('lluera-v7-track',JSON.stringify(track));renderNotes()}
 function hav(a,b){const R=6371000,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lon-a.lon),q=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(q))}
+
+function resetGpsMeter(){
+ // Start a new distance segment without deleting the already-recorded GPS track.
+ distanceM=0;
+ lastPos=currentFix && currentFix.acc<=25 ? currentFix : null;
+ if(lastPos){
+  const point={lat:lastPos.lat,lon:lastPos.lon,acc:lastPos.acc,ts:lastPos.ts,km:0,speed:lastPos.speed};
+  track.push(point);
+ }
+ updateHUD();
+ save();
+ $('gpsResetStatus').textContent='Contador puesto a 0.000 km. El recorrido anterior se conserva.';
+ $('recordStatus').textContent='Medidor GPS reiniciado a 0.000 km.';
+}
 function gpsStart(){
  if(!navigator.geolocation){$('recordStatus').textContent='Este navegador no dispone de GPS';return}
  gpsWatch=navigator.geolocation.watchPosition(p=>{
@@ -354,7 +370,7 @@ $('downloadVideoBtn').onclick=()=>{
  a.download=(($('stageName').value||'lluera-reconocimiento').replace(/[^a-z0-9-_]/gi,'_'))+'.webm';
  document.body.appendChild(a);a.click();a.remove();
 };
-$('loadVoiceModelBtn').onclick=loadVoiceModel;$('prepareBtn').onclick=prepare;$('startBtn').onclick=startRec;$('stopBtn').onclick=stopRec;$('voiceBtn').onclick=()=>voiceOn?voiceStop():voiceStart();
+$('loadVoiceModelBtn').onclick=loadVoiceModel;$('resetGpsBtn').onclick=resetGpsMeter;$('prepareBtn').onclick=prepare;$('startBtn').onclick=startRec;$('stopBtn').onclick=stopRec;$('voiceBtn').onclick=()=>voiceOn?voiceStop():voiceStart();
 $('manualMark').onclick=()=>addNote({dir:$('direction').value,curve:$('radius').value,tags:$('tag').value?[ $('tag').value]:[],anchorMethod:'marca manual en GPS actual'},'manual');
 $('printBtn').onclick=printNotes;
 $('clearBtn').onclick=()=>{if(confirm('¿Borrar todas las notas y el recorrido GPS guardados?')){notes=[];track=[];distanceM=0;lastPos=null;save();updateHUD()}};

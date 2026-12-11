@@ -1,4 +1,4 @@
-LLUERA NOTES v9 — MOTOR LOCAL DE VOZ VOSK (INTEGRACIÓN EXPERIMENTAL)
+LLUERA NOTES v10 — MOTOR LOCAL DE VOZ VOSK (INTEGRACIÓN EXPERIMENTAL)
 
 CAMBIO PRINCIPAL:
 - Se sustituye SpeechRecognition / webkitSpeechRecognition del navegador por Vosk-Browser (WebAssembly).
@@ -31,7 +31,8 @@ LIMITACIONES / HONESTIDAD:
 - No se garantiza rendimiento en tiempo real hasta probarlo en el dispositivo.
 
 RESTO DE FUNCIONES:
-Mantiene grabación de vídeo vertical, GPS, notas, revisión de vídeo, corrección de kilometraje y exportación PDF. No incorpora todavía IA visual para detectar curvas.
+Mantiene grabación de vídeo vertical, GPS, notas, revisión de vídeo, corrección de kilometraje y exportación PDF.
+- Añade botón «Poner GPS a 0.000 km»: reinicia el contador de distancia sin borrar el track GPS ni las notas ya registradas. Crea un nuevo punto de referencia a 0 km en la posición actual si el GPS tiene precisión válida. No incorpora todavía IA visual para detectar curvas.
 
 INSTALACIÓN:
 Descomprime el ZIP y sustituye los archivos de GitHub Pages por index.html, manifest.webmanifest, sw.js, lluera-logo.jpg y README.txt.
