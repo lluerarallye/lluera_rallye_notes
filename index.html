@@ -33,6 +33,39 @@ button:disabled{opacity:.4;cursor:not-allowed}
 #notesTable input,#notesTable select{width:100%;padding:6px;font-size:12px}
 .pill{display:inline-block;border-radius:20px;padding:3px 8px;background:#263a54;font-size:11px}
 @media(min-width:700px){#cameraLayout{grid-template-columns:minmax(260px,390px) minmax(240px,1fr);align-items:start}.videoBox{max-height:70vh}.cameraSide{display:flex;flex-direction:column;gap:8px}}
+/* Vista de grabación compacta: controles y cámara visibles a la vez en móvil */
+@media(max-width:699px){
+ body{overflow:hidden}
+ main{height:calc(100dvh - 66px);padding:5px;display:flex;flex-direction:column;overflow:hidden}
+ .tabs{flex:0 0 auto;margin:0 0 5px;gap:4px}
+ .tab{padding:7px 9px;font-size:12px}
+ #record{flex:1;min-height:0;overflow:hidden}
+ #cameraLayout{height:100%;grid-template-columns:minmax(104px,30%) minmax(0,1fr);gap:6px;align-items:start}
+ #cameraLayout>div:first-child{min-width:0}
+ .videoBox{width:100%;height:min(32vh,310px);max-height:32vh;aspect-ratio:9/16;margin:0 auto}
+ #recordStatus{font-size:10px!important;line-height:1.2;padding:4px 1px!important;overflow-wrap:anywhere}
+ .cameraSide{height:100%;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto 1fr;gap:5px;align-content:start;overflow:hidden}
+ .cameraSide .panel{padding:6px;margin:0;min-width:0;border-radius:8px;overflow:hidden}
+ .cameraSide .panel:nth-child(1){grid-column:1/-1}
+ .cameraSide .panel:nth-child(2){grid-column:1/-1}
+ .cameraSide .panel:nth-child(3){grid-column:1/-1;min-height:0}
+ .cameraSide .panel:nth-child(4){grid-column:1/-1;min-height:0}
+ .stats{gap:4px}.stat{padding:4px;text-align:center}.stat b{font-size:15px}.stat span{font-size:9px}
+ #resetGpsBtn{padding:7px;font-size:11px;margin-top:5px!important}
+ #gpsResetStatus{font-size:9px;margin:3px 0 0}
+ .controls{gap:4px}.controls button{padding:7px 4px;font-size:11px;line-height:1.15}
+ .cameraSide p.muted{font-size:9px;line-height:1.2;margin:4px 0 0}
+ .cameraSide b{font-size:12px}
+ #speechText{min-height:30px;padding:5px;font-size:11px;line-height:1.2}
+ #speechStatus{font-size:9px;line-height:1.15;max-height:30px;overflow:hidden}
+ .field{gap:2px}.field label{font-size:9px}
+ .cameraSide select{padding:6px 4px;font-size:11px}
+ #manualMark{padding:7px;font-size:10px;margin-top:5px!important;line-height:1.15}
+ #recordedVideoPanel{position:absolute;z-index:4;left:5px;right:5px;bottom:5px;max-height:45%;overflow:auto}
+ #recordedVideo{max-height:25vh!important}
+}
+@media(max-width:380px){#cameraLayout{grid-template-columns:96px minmax(0,1fr)}.cameraSide .panel{padding:5px}.controls button{font-size:10px}}
+
 </style>
 </head>
 <body>
@@ -82,12 +115,12 @@ button:disabled{opacity:.4;cursor:not-allowed}
    <div class="panel">
     <b>Reconocimiento de voz</b>
     <div id="speechText" class="muted">La transcripción aparecerá aquí…</div>
-    <div class="muted" id="speechStatus">Motor local Vosk sin cargar. Pulsa «Preparar reconocimiento» y descarga el modelo español (unos 39 MB) una sola vez.</div>
+    <div class="muted" id="speechStatus">Whisper local sin preparar. Pulsa «Preparar Whisper» para descargar el motor y el modelo español. La primera descarga necesita Internet.</div>
     <div class="controls" style="margin-top:7px">
-     <button id="loadVoiceModelBtn" class="primary">Preparar reconocimiento</button>
+     <button id="loadVoiceModelBtn" class="primary">Preparar Whisper</button>
      <button id="voiceBtn" disabled class="green">Activar voz</button>
     </div>
-    <p class="muted">El modelo se ejecuta en el teléfono y no envía el audio a un servicio de transcripción. Frases admitidas: «derecha tres», «izquierda gancho», «se cierra», «rasante», «no cortar», «puente», «peligro», «frena». También entiende frases naturales.</p>
+    <p class="muted">Whisper procesa el audio en este dispositivo; la primera descarga necesita Internet. La transcripción puede llegar con retraso. Frases admitidas: «derecha tres», «izquierda gancho», «se cierra», «rasante», «no cortar», «puente», «peligro», «frena». También entiende frases naturales.</p>
    </div>
    <div class="panel">
     <b>Marcar manualmente</b>
@@ -140,11 +173,11 @@ button:disabled{opacity:.4;cursor:not-allowed}
  </div>
 </section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/vosk-browser@0.0.8/dist/vosk.js"></script>
+
 <script>
 const $=id=>document.getElementById(id);
 let stream=null,recorder=null,chunks=[],gpsWatch=null,lastPos=null,distanceM=0,track=[],notes=[],recognition=null,voiceOn=false,recordStart=0,canvas=null,composite=null,paintFrame=null,currentFix=null,videoUrl=null;
-let voskModel=null,voskRecognizer=null,audioContext=null,audioSource=null,processorNode=null,silentGain=null,voiceEngineReady=false;
+let whisperPipeline=null,audioContext=null,audioSource=null,processorNode=null,silentGain=null,voiceEngineReady=false,whisperBusy=false,audioFrames=[],audioFrameCount=0,segmentStartTs=0,whisperModule=null;
 const saved=localStorage.getItem('lluera-v7-notes')||localStorage.getItem('lluera-v6-notes')||localStorage.getItem('lluera-v5-notes')||localStorage.getItem('lluera-v4-notes');if(saved){try{notes=JSON.parse(saved)}catch(e){}}
 const trackSaved=localStorage.getItem('lluera-v7-track')||localStorage.getItem('lluera-v6-track')||localStorage.getItem('lluera-v5-track')||localStorage.getItem('lluera-v4-track');if(trackSaved){try{track=JSON.parse(trackSaved);if(track.length)distanceM=track[track.length-1].km*1000}catch(e){}}
 function km(){return (distanceM/1000).toFixed(3)}
@@ -237,51 +270,69 @@ function parseSpeech(raw){
 
 async function loadVoiceModel(){
  const btn=$('loadVoiceModelBtn');
- if(voiceEngineReady){$('speechStatus').textContent='Modelo español cargado y listo.';$('voiceBtn').disabled=false;return}
- btn.disabled=true;$('speechStatus').textContent='Cargando motor Vosk y modelo español (aprox. 39 MB)…';
+ if(voiceEngineReady){$('speechStatus').textContent='Whisper está preparado. Puedes activar la voz.';$('voiceBtn').disabled=false;return}
+ btn.disabled=true;btn.textContent='Descargando…';$('speechStatus').textContent='Descargando motor Whisper y modelo español tiny. La primera carga puede tardar; no cierres la aplicación.';
  try{
-  if(!window.Vosk||typeof window.Vosk.createModel!=='function')throw new Error('No se pudo cargar Vosk desde el CDN. Comprueba la conexión y vuelve a intentarlo.');
-  // Modelo pequeño oficial en español. Se descarga bajo demanda; el audio se procesa localmente.
-  voskModel=await window.Vosk.createModel('https://alphacephei.com/vosk/models/vosk-model-small-es-0.42.tar.gz');
-  voskRecognizer=new voskModel.KaldiRecognizer();
-  voskRecognizer.setWords(true);
-  voskRecognizer.on('result',msg=>{
-    const text=(msg.result&&msg.result.text||'').trim();
-    if(text){$('speechText').textContent=text;$('speechStatus').textContent='Vosk ha reconocido: '+text;handleUtterance(text);}
-  });
-  voskRecognizer.on('partialresult',msg=>{
-    const partial=(msg.result&&msg.result.partial||'').trim();
-    if(partial)$('speechText').textContent=partial;
-  });
-  voiceEngineReady=true;$('voiceBtn').disabled=false;btn.textContent='Modelo preparado';
-  $('speechStatus').textContent='Modelo español cargado. Puedes activar el reconocimiento.';
- }catch(e){
-  btn.disabled=false;$('speechStatus').textContent='No se pudo preparar Vosk: '+(e.message||e)+'. No se ha activado un reconocimiento falso.';
-  console.error(e);
- }
+  if(!whisperModule){
+   whisperModule=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2');
+   whisperModule.env.allowLocalModels=false;
+   whisperModule.env.useBrowserCache=true;
+  }
+  whisperPipeline=await whisperModule.pipeline('automatic-speech-recognition','onnx-community/whisper-tiny',{device:'wasm',dtype:'q8',progress_callback:(x)=>{
+   if(x.status==='progress'&&x.total){$('speechStatus').textContent=`Descargando modelo Whisper: ${Math.round(100*x.loaded/x.total)}%`;}
+   else if(x.status==='initiate')$('speechStatus').textContent='Preparando archivo: '+(x.file||'modelo');
+   else if(x.status==='done')$('speechStatus').textContent='Archivo preparado: '+(x.file||'modelo');
+  }});
+  voiceEngineReady=true;$('voiceBtn').disabled=false;btn.textContent='Whisper preparado';
+  $('speechStatus').textContent='Whisper preparado. Pulsa Activar voz. Modelo local español; la primera descarga queda en caché del navegador.';
+ }catch(e){btn.disabled=false;btn.textContent='Reintentar Whisper';$('speechStatus').textContent='No se pudo preparar Whisper: '+(e.message||e)+'. Comprueba Internet, espacio libre y vuelve a intentarlo.';console.error(e)}
+}
+function resampleTo16k(input,fromRate){
+ if(fromRate===16000)return input;
+ const ratio=fromRate/16000,len=Math.floor(input.length/ratio),out=new Float32Array(len);
+ for(let i=0;i<len;i++){const pos=i*ratio,left=Math.floor(pos),frac=pos-left;out[i]=(input[left]||0)*(1-frac)+(input[Math.min(left+1,input.length-1)]||0)*frac;}
+ return out;
+}
+async function transcribeWhisperSegment(samples,startTs){
+ if(!voiceOn||!whisperPipeline||whisperBusy||samples.length<16000)return;
+ whisperBusy=true;
+ try{
+  $('speechStatus').textContent='Whisper transcribiendo fragmento…';
+  const result=await whisperPipeline({audio:samples,sampling_rate:16000},{language:'spanish',task:'transcribe',return_timestamps:false});
+  const text=(result&&result.text||'').trim().replace(/\s+/g,' ');
+  if(text){$('speechText').textContent=text;$('speechStatus').textContent='Transcripción: '+text;handleUtterance(text,startTs);}
+  else $('speechStatus').textContent='Audio procesado; no se detectó una frase clara.';
+ }catch(e){$('speechStatus').textContent='Error al transcribir: '+(e.message||e);console.error(e)}
+ finally{whisperBusy=false;}
 }
 async function voiceStart(){
- if(!voiceEngineReady||!voskRecognizer){$('speechStatus').textContent='Primero pulsa «Preparar reconocimiento» y espera a que cargue el modelo.';return}
- if(!stream){$('speechStatus').textContent='Prepara primero la cámara y el micrófono.';return}
+ if(!voiceEngineReady||!whisperPipeline){$('speechStatus').textContent='Primero prepara Whisper y espera a que termine la descarga.';return}
+ if(!stream||!stream.getAudioTracks().some(t=>t.readyState==='live')){$('speechStatus').textContent='Prepara primero la cámara y el micrófono.';return}
  try{
-  if(!audioContext){
-    audioContext=new (window.AudioContext||window.webkitAudioContext)();
-    audioSource=audioContext.createMediaStreamSource(stream);
-    processorNode=audioContext.createScriptProcessor(4096,1,1);
-    silentGain=audioContext.createGain();silentGain.gain.value=0;
-    processorNode.onaudioprocess=e=>{
-      if(!voiceOn||!voskRecognizer)return;
-      try{voskRecognizer.acceptWaveform(e.inputBuffer)}catch(err){$('speechStatus').textContent='Error procesando audio: '+err.message}
-    };
-    audioSource.connect(processorNode);processorNode.connect(silentGain);silentGain.connect(audioContext.destination);
-  }
-  await audioContext.resume();
-  voiceOn=true;$('voiceBtn').textContent='Parar voz';$('speechStatus').textContent='Vosk escuchando desde el mismo micrófono de la grabación. Procesamiento local.';
-  $('speechText').textContent='Esperando voz…';
- }catch(e){voiceOn=false;$('speechStatus').textContent='No se pudo iniciar Vosk: '+e.message}
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)throw new Error('Este navegador no permite procesar audio.');
+  if(!audioContext)audioContext=new AudioCtx();if(!audioSource)audioSource=audioContext.createMediaStreamSource(stream);
+  if(!processorNode){processorNode=audioContext.createScriptProcessor(4096,1,1);processorNode.onaudioprocess=e=>{
+   if(!voiceOn)return;
+   const frame=new Float32Array(e.inputBuffer.getChannelData(0));audioFrames.push(frame);audioFrameCount+=frame.length;
+   if(!segmentStartTs)segmentStartTs=Date.now();
+   // Fragmentos de 5 segundos: mantiene baja la memoria y permite generar notas durante el tramo.
+   if(audioFrameCount>=audioContext.sampleRate*5&&!whisperBusy){
+    const merged=new Float32Array(audioFrameCount);let off=0;for(const f of audioFrames){merged.set(f,off);off+=f.length;}
+    const start=segmentStartTs;audioFrames=[];audioFrameCount=0;segmentStartTs=Date.now();
+    const samples=resampleTo16k(merged,audioContext.sampleRate);transcribeWhisperSegment(samples,start);
+   }
+  };}
+  if(!silentGain){silentGain=audioContext.createGain();silentGain.gain.value=0;}
+  if(!audioSource.__llueraConnected){audioSource.connect(processorNode);processorNode.connect(silentGain);silentGain.connect(audioContext.destination);audioSource.__llueraConnected=true;}
+  await audioContext.resume();if(audioContext.state!=='running')throw new Error('El navegador no ha permitido activar el procesamiento de audio.');
+  audioFrames=[];audioFrameCount=0;segmentStartTs=Date.now();voiceOn=true;$('voiceBtn').textContent='Parar voz';$('speechStatus').textContent='Whisper escuchando. Habla con claridad; la transcripción aparecerá al procesar cada fragmento de unos 5 segundos.';$('speechText').textContent='Esperando voz…';
+ }catch(e){voiceOn=false;$('voiceBtn').textContent='Activar voz';$('speechStatus').textContent='No se pudo iniciar Whisper: '+(e.message||e)}
 }
 function voiceStop(){
- voiceOn=false;$('voiceBtn').textContent='Activar voz';$('speechStatus').textContent='Reconocimiento detenido.';
+ const hadPending=audioFrames.length>0&&audioContext&&whisperPipeline&&!whisperBusy;
+ voiceOn=false;$('voiceBtn').textContent='Activar voz';
+ if(hadPending){const merged=new Float32Array(audioFrameCount);let off=0;for(const f of audioFrames){merged.set(f,off);off+=f.length;}const start=segmentStartTs;audioFrames=[];audioFrameCount=0;whisperBusy=true;whisperPipeline({audio:resampleTo16k(merged,audioContext.sampleRate),sampling_rate:16000},{language:'spanish',task:'transcribe'}).then(r=>{const text=(r&&r.text||'').trim();if(text){$('speechText').textContent=text;handleUtterance(text,start);}}).catch(e=>$('speechStatus').textContent='Error al cerrar el último fragmento: '+e.message).finally(()=>{whisperBusy=false;$('speechStatus').textContent='Reconocimiento detenido.';});}
+ else $('speechStatus').textContent='Reconocimiento detenido.';
 }
 function bearing(a,b){const r=x=>x*Math.PI/180,y1=r(a.lat),y2=r(b.lat),dl=r(b.lon-a.lon);return (Math.atan2(Math.sin(dl)*Math.cos(y2),Math.cos(y1)*Math.sin(y2)-Math.sin(y1)*Math.cos(y2)*Math.cos(dl))*180/Math.PI+360)%360}
 function angleDelta(a,b){return ((b-a+540)%360)-180}
@@ -305,10 +356,10 @@ function anchorCurveBeforeVoice(voiceTs){
  if(best===null)return null;
  const p=track[best];return {fix:{lat:p.lat,lon:p.lon,acc:p.acc,ts:p.ts},km:p.km,anchorMethod:'inicio estimado por giro GPS'};
 }
-function handleUtterance(text){
+function handleUtterance(text,segmentTs=Date.now()){
  const p=parseSpeech(text);if(!p.dirs.length&&!p.curve&&!p.tags.length)return;
  if(p.dirs.length&&p.curve){
-  const voiceTs=Date.now(),anchor=anchorCurveBeforeVoice(voiceTs);
+  const voiceTs=segmentTs,anchor=anchorCurveBeforeVoice(voiceTs);
   if(anchor)addNote({dir:p.dirs[0],curve:p.curve,tags:p.tags,utterance:text,voiceTs,...anchor},'voz');
   else addNote({dir:p.dirs[0],curve:p.curve,tags:p.tags,utterance:text,voiceTs,anchorMethod:'GPS sin giro claro; revisar en 2ª pasada'},'voz');
   return;
