@@ -316,7 +316,7 @@ async function loadVoiceModel(){
  btn.disabled=true;btn.textContent='Descargando…';$('speechStatus').textContent='Descargando motor Whisper y modelo español tiny. La primera carga puede tardar; no cierres la aplicación.';
  try{
   if(!whisperModule){
-   whisperModule=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2');
+   whisperModule=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1');
    whisperModule.env.allowLocalModels=false;
    whisperModule.env.useBrowserCache=true;
   }
@@ -337,10 +337,20 @@ function resampleTo16k(input,fromRate){
 }
 async function transcribeWhisperSegment(samples,startTs){
  if(!voiceOn||!whisperPipeline||whisperBusy||samples.length<16000)return;
- if(!(samples instanceof Float32Array)) samples=Float32Array.from(samples);
+ // Normaliza SIEMPRE a un Float32Array nuevo del mismo contexto JS.
+ // Evita entregar objetos AudioBuffer/Tensor/TypedArray de otro contexto al feature extractor.
+ try {
+  if(samples instanceof Float32Array) samples=new Float32Array(samples);
+  else if(samples && samples.buffer instanceof ArrayBuffer) samples=new Float32Array(samples.buffer.slice(samples.byteOffset||0,(samples.byteOffset||0)+samples.byteLength));
+  else if(Array.isArray(samples)) samples=Float32Array.from(samples);
+  else throw new Error('La captura no es una señal de audio válida: '+Object.prototype.toString.call(samples));
+ } catch(normalizeError) {
+  $('speechStatus').textContent='Error preparando audio: '+normalizeError.message;
+  return;
+ }
  whisperBusy=true;
  try{
-  $('speechStatus').textContent='Whisper transcribiendo fragmento…';
+  $('speechStatus').textContent='Whisper transcribiendo audio ('+samples.constructor.name+', '+samples.length+' muestras)…';
   const result=await whisperPipeline(samples,{language:'spanish',task:'transcribe',return_timestamps:false});
   const text=(result&&result.text||'').trim().replace(/\s+/g,' ');
   if(text){$('speechText').textContent=text;$('speechStatus').textContent='Transcripción: '+text;handleUtterance(text,startTs);}
@@ -374,7 +384,7 @@ async function voiceStart(){
 function voiceStop(){
  const hadPending=audioFrames.length>0&&audioContext&&whisperPipeline&&!whisperBusy;
  voiceOn=false;$('voiceBtn').textContent='Activar voz';
- if(hadPending){const merged=new Float32Array(audioFrameCount);let off=0;for(const f of audioFrames){merged.set(f,off);off+=f.length;}const start=segmentStartTs;audioFrames=[];audioFrameCount=0;whisperBusy=true;whisperPipeline(resampleTo16k(merged,audioContext.sampleRate),{language:'spanish',task:'transcribe',return_timestamps:false}).then(r=>{const text=(r&&r.text||'').trim();if(text){$('speechText').textContent=text;handleUtterance(text,start);}}).catch(e=>$('speechStatus').textContent='Error al cerrar el último fragmento: '+e.message).finally(()=>{whisperBusy=false;$('speechStatus').textContent='Reconocimiento detenido.';});}
+ if(hadPending){const merged=new Float32Array(audioFrameCount);let off=0;for(const f of audioFrames){merged.set(f,off);off+=f.length;}const start=segmentStartTs;audioFrames=[];audioFrameCount=0;whisperBusy=true;const finalSamples=new Float32Array(resampleTo16k(merged,audioContext.sampleRate));whisperPipeline(finalSamples,{language:'spanish',task:'transcribe',return_timestamps:false}).then(r=>{const text=(r&&r.text||'').trim();if(text){$('speechText').textContent=text;handleUtterance(text,start);}}).catch(e=>$('speechStatus').textContent='Error al cerrar el último fragmento: '+e.message).finally(()=>{whisperBusy=false;$('speechStatus').textContent='Reconocimiento detenido.';});}
  else $('speechStatus').textContent='Reconocimiento detenido.';
 }
 function bearing(a,b){const r=x=>x*Math.PI/180,y1=r(a.lat),y2=r(b.lat),dl=r(b.lon-a.lon);return (Math.atan2(Math.sin(dl)*Math.cos(y2),Math.cos(y1)*Math.sin(y2)-Math.sin(y1)*Math.cos(y2)*Math.cos(dl))*180/Math.PI+360)%360}

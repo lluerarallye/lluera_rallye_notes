@@ -35,3 +35,11 @@ V17 - AJUSTE DE PANTALLA DE GRABACIÓN
 - Reduce tamaño, relleno y tipografía de botones, estadísticas y controles.
 - Mantiene la distribución compacta, el GPS a cero y la integración Whisper de v16.
 - La disposición debe verificarse visualmente en el teléfono; no se ha probado físicamente en Samsung.
+
+
+V18 - DIAGNÓSTICO Y NORMALIZACIÓN DE AUDIO
+- Actualiza Transformers.js a 3.8.1, cuya documentación ASR acepta Float32Array/Float64Array.
+- Fuerza una copia Float32Array del mismo contexto JS antes de llamar al pipeline.
+- Normaliza también el fragmento final al detener el reconocimiento.
+- El estado muestra tipo y número de muestras enviados a Whisper para facilitar diagnóstico.
+- No se ha podido probar la transcripción real en el Samsung; debe validarse en el dispositivo.
