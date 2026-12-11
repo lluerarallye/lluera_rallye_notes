@@ -167,8 +167,13 @@ button:disabled{opacity:.4;cursor:not-allowed}
    <div id="recordStatus" class="muted" style="padding:6px 2px">Prepara cámara y GPS antes de comenzar.</div>
    <div id="recordedVideoPanel" class="panel hidden">
     <b>Vídeo del reconocimiento</b>
-    <video id="recordedVideo" controls playsinline style="width:100%;max-height:55vh;background:#000;border-radius:8px;margin-top:7px"></video>
-    <button id="downloadVideoBtn" style="width:100%;margin-top:7px">Descargar vídeo</button>
+    <div class="recordedWrap" style="position:relative;margin-top:7px;background:#000;border-radius:8px;overflow:hidden">
+     <video id="recordedVideo" controls playsinline style="display:block;width:100%;max-height:55vh;background:#000"></video>
+     <div id="playbackOverlay" style="position:absolute;top:8px;left:8px;right:8px;background:#000b;padding:7px 9px;border-radius:7px;font-weight:800;pointer-events:none">
+      <div id="playbackKm" style="font-size:20px">0.000 km</div><div id="playbackGps" style="font-size:10px">GPS sincronizado con el tramo</div>
+     </div>
+    </div>
+    <button id="downloadVideoBtn" style="width:100%;margin-top:7px">Descargar vídeo original</button>
     <p class="muted">El vídeo queda disponible aquí al terminar. Solo se descarga si pulsas el botón.</p>
    </div>
   </div>
@@ -189,17 +194,15 @@ button:disabled{opacity:.4;cursor:not-allowed}
      <button id="stopBtn" disabled class="danger">Parar y guardar</button>
      
     </div>
-    <p class="muted">Vídeo vertical 9:16. El kilometraje y las coordenadas se incrustan en la imagen. El audio queda grabado.</p>
+    <p class="muted">Graba primero cámara y micrófono sin procesamiento de IA. Kilometraje y coordenadas se guardan con marcas de tiempo y se muestran sincronizados al reproducir el vídeo dentro de la app; el archivo original se conserva intacto.</p>
    </div>
    <div class="panel">
-    <b>Reconocimiento de voz</b>
-    <div id="speechText" class="muted">La transcripción aparecerá aquí…</div>
-    <div class="muted" id="speechStatus">Whisper local sin preparar. Pulsa «Preparar Whisper» para descargar el motor y el modelo español. La primera descarga necesita Internet.</div>
-    <div class="controls" style="margin-top:7px">
-     <button id="loadVoiceModelBtn" class="primary">Preparar Whisper</button>
-     <button id="voiceBtn" disabled class="green">Activar voz</button>
-    </div>
-    <p class="muted">Whisper procesa el audio en este dispositivo; la primera descarga necesita Internet. La transcripción puede llegar con retraso. Frases admitidas: «derecha tres», «izquierda gancho», «se cierra», «rasante», «no cortar», «puente», «peligro», «frena». También entiende frases naturales.</p>
+    <b>Procesamiento posterior</b>
+    <div id="postStatus" class="muted">Primero graba y guarda el tramo. La transcripción no se ejecuta durante la grabación.</div>
+    <button id="transcribeSavedBtn" class="primary" disabled style="width:100%;margin-top:7px">Transcribir audio guardado y crear notas</button>
+    <div id="speechText" class="muted" style="margin-top:6px">El texto reconocido aparecerá aquí después de guardar el vídeo.</div>
+    <div id="speechStatus" class="muted" style="margin-top:4px">Whisper se cargará únicamente cuando pulses el botón de procesamiento.</div>
+    <p class="muted">El vídeo y el audio se graban primero sin IA. Después se procesa el audio guardado, se generan las notas y podrás exportarlas a PDF. La primera descarga del modelo necesita Internet.</p>
    </div>
    <div class="panel">
     <b>Marcar manualmente</b>
@@ -237,7 +240,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
   <b>Exportar reconocimiento</b>
   <p class="muted">GPX incluye el recorrido GPS y un waypoint por cada nota. CSV y JSON conservan más datos de cada referencia.</p>
   <button id="printBtn" class="primary" style="width:100%">Exportar notas en PDF</button>
-  <p class="muted">La exportación final de las notas será únicamente PDF. El recorrido GPS se conserva dentro de la sesión, pero no se ofrecen otros formatos de exportación.</p>
+  <button id="downloadTelemetryBtn" style="width:100%;margin-top:7px">Descargar recorrido GPS y coordenadas</button>
+  <p class="muted">El PDF contiene las notas. El archivo de telemetría conserva las coordenadas y distancias con sus tiempos para consultar o sincronizar el recorrido.</p>
   <button id="clearBtn" class="danger" style="width:100%">Borrar sesión y notas</button>
  </div>
 </section>
@@ -255,8 +259,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
 
 <script>
 const $=id=>document.getElementById(id);
-let stream=null,recorder=null,chunks=[],gpsWatch=null,lastPos=null,distanceM=0,track=[],notes=[],recognition=null,voiceOn=false,recordStart=0,canvas=null,composite=null,paintFrame=null,currentFix=null,videoUrl=null;
-let whisperPipeline=null,audioContext=null,audioSource=null,processorNode=null,silentGain=null,voiceEngineReady=false,whisperBusy=false,audioFrames=[],audioFrameCount=0,segmentStartTs=0,whisperModule=null;
+let stream=null,recorder=null,audioRecorder=null,chunks=[],audioChunks=[],audioBlob=null,gpsWatch=null,lastPos=null,distanceM=0,track=[],notes=[],recordStart=0,sessionEndTs=0,currentFix=null,videoUrl=null;
+let whisperPipeline=null,voiceEngineReady=false,whisperBusy=false,whisperModule=null,sessionAudioContext=null;
 const saved=localStorage.getItem('lluera-v7-notes')||localStorage.getItem('lluera-v6-notes')||localStorage.getItem('lluera-v5-notes')||localStorage.getItem('lluera-v4-notes');if(saved){try{notes=JSON.parse(saved)}catch(e){}}
 const trackSaved=localStorage.getItem('lluera-v7-track')||localStorage.getItem('lluera-v6-track')||localStorage.getItem('lluera-v5-track')||localStorage.getItem('lluera-v4-track');if(trackSaved){try{track=JSON.parse(trackSaved);if(track.length)distanceM=track[track.length-1].km*1000}catch(e){}}
 function km(){return (distanceM/1000).toFixed(3)}
@@ -305,29 +309,58 @@ async function prepare(){
   $('prepareBtn').disabled=true;
  }catch(e){$('recordStatus').textContent='No se pudo preparar cámara: '+e.message}
 }
+
 function startRec(){
  if(!stream||!stream.getVideoTracks().some(t=>t.readyState==='live')){$('recordStatus').textContent='No hay una pista de vídeo de cámara activa.';return}
- chunks=[];recordStart=Date.now();
- composite=new MediaStream([...stream.getVideoTracks(),...stream.getAudioTracks()]);
- const mimeCandidates=['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm'];
- const mime=mimeCandidates.find(t=>MediaRecorder.isTypeSupported(t))||'';
- try{recorder=mime?new MediaRecorder(composite,{mimeType:mime}):new MediaRecorder(composite)}catch(e){$('recordStatus').textContent='No se puede grabar en este navegador: '+e.message;return}
- recorder.onerror=e=>{$('recordStatus').textContent='Error de grabación: '+(e.error?.message||'fallo de MediaRecorder');};
- recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
- recorder.onstop=()=>{
-  const blob=new Blob(chunks,{type:recorder.mimeType});
-  if(videoUrl)URL.revokeObjectURL(videoUrl);
-  videoUrl=URL.createObjectURL(blob);
-  $('recordedVideo').src=videoUrl;
-  $('recordedVideoPanel').classList.remove('hidden');
-  $('reviewVideo').src=videoUrl;
-  $('reviewVideo').style.display='block';
-  $('reviewVideoStatus').textContent='Vídeo de esta sesión disponible. Pulsa «Ver» en una nota para saltar a su instante.';
-  $('recordStatus').textContent='Grabación terminada. El vídeo está disponible en la aplicación; no se ha descargado.';
-};
- recorder.start(1000);$('startBtn').disabled=true;$('stopBtn').disabled=false;$('recordStatus').textContent='Grabando vídeo vertical y audio.';
+ const audioTracks=stream.getAudioTracks();
+ if(!audioTracks.length||audioTracks[0].readyState!=='live'){$('recordStatus').textContent='No hay micrófono activo. Vuelve a preparar cámara y micrófono.';return}
+ chunks=[];audioChunks=[];audioBlob=null;videoUrl=null;recordStart=Date.now();sessionEndTs=0;
+ try{
+  const audioStream=new MediaStream(audioTracks);
+  const audioMime=['audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+  audioRecorder=audioMime?new MediaRecorder(audioStream,{mimeType:audioMime}):new MediaRecorder(audioStream);
+  audioRecorder.ondataavailable=e=>{if(e.data.size)audioChunks.push(e.data)};
+  audioRecorder.onstop=()=>{
+   audioBlob=new Blob(audioChunks,{type:audioRecorder.mimeType||'audio/webm'});
+   $('speechStatus').textContent=`Audio guardado (${Math.round(audioBlob.size/1024)} KB).`;
+   updatePostRecordReady();
+  };
+  const videoStream=new MediaStream([...stream.getVideoTracks(),...audioTracks]);
+  const mimeCandidates=['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm'];
+  const mime=mimeCandidates.find(t=>MediaRecorder.isTypeSupported(t))||'';
+  recorder=mime?new MediaRecorder(videoStream,{mimeType:mime}):new MediaRecorder(videoStream);
+  recorder.onerror=e=>{$('recordStatus').textContent='Error de grabación: '+(e.error?.message||'fallo de MediaRecorder');};
+  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  recorder.onstop=()=>{
+   sessionEndTs=Date.now();
+   const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});
+   if(videoUrl)URL.revokeObjectURL(videoUrl);
+   videoUrl=URL.createObjectURL(blob);
+   $('recordedVideo').src=videoUrl;
+   $('recordedVideoPanel').classList.remove('hidden');
+   $('reviewVideo').src=videoUrl;$('reviewVideo').style.display='block';
+   $('reviewVideoStatus').textContent='Vídeo guardado. Las distancias y coordenadas se muestran sincronizadas durante la reproducción dentro de Lluera Notes.';
+   $('recordStatus').textContent='Vídeo guardado. Esperando a que termine de guardarse el audio…';
+   updatePostRecordReady();
+  };
+  audioRecorder.start(1000);
+  recorder.start(1000);
+  $('startBtn').disabled=true;$('stopBtn').disabled=false;
+  $('transcribeSavedBtn').disabled=true;
+  $('recordStatus').textContent='Grabando cámara y micrófono. No se ejecuta reconocimiento ni IA durante la grabación.';
+  $('postStatus').textContent='Grabación en curso. El análisis se habilitará cuando guardes el vídeo y el audio.';
+ }catch(e){
+  try{if(audioRecorder&&audioRecorder.state!=='inactive')audioRecorder.stop()}catch(_){}
+  $('recordStatus').textContent='No se pudo iniciar la grabación: '+e.message;
+ }
 }
-function stopRec(){if(recorder&&recorder.state!=='inactive')recorder.stop();$('stopBtn').disabled=true;$('startBtn').disabled=false;$('recordStatus').textContent='Grabación detenida. El GPS y las notas quedan guardados por separado.'}
+function stopRec(){
+ if(recorder&&recorder.state!=='inactive')recorder.stop();
+ if(audioRecorder&&audioRecorder.state!=='inactive')audioRecorder.stop();
+ sessionEndTs=Date.now();
+ $('stopBtn').disabled=true;$('startBtn').disabled=false;
+ $('recordStatus').textContent='Deteniendo y guardando vídeo y audio originales…';
+}
 function addNote(data,source='manual'){
  const f=data.fix||currentFix;if(!f){$('recordStatus').textContent='Aún no hay posición GPS válida; no se ha creado la nota.';return}
  const note={id:Date.now()+Math.random(),dir:data.dir||'D',curve:data.curve||'3',tags:[...new Set(data.tags||[])],km:Number(data.km??(distanceM/1000)),lat:f.lat,lon:f.lon,acc:f.acc,ts:f.ts,voiceTs:data.voiceTs||f.ts,videoSec:recordStart?Math.max(0,((data.voiceTs||Date.now())-recordStart)/1000):0,source,utterance:data.utterance||'',confirmed:false,anchorMethod:data.anchorMethod||'posición GPS actual'};
@@ -351,10 +384,12 @@ function parseSpeech(raw){
  return {dirs,curve,tags};
 }
 
+
 async function loadVoiceModel(){
- const btn=$('loadVoiceModelBtn');
- if(voiceEngineReady){$('speechStatus').textContent='Whisper está preparado. Puedes activar la voz.';$('voiceBtn').disabled=false;return}
- btn.disabled=true;btn.textContent='Descargando…';$('speechStatus').textContent='Descargando motor Whisper y modelo español tiny. La primera carga puede tardar; no cierres la aplicación.';
+ const btn=$('transcribeSavedBtn');
+ if(voiceEngineReady)return;
+ btn.disabled=true;$('postStatus').textContent='Descargando motor y modelo Whisper. La grabación ya está guardada y no se verá afectada.';
+ $('speechStatus').textContent='Preparando Whisper tiny multilingüe…';
  try{
   if(!whisperModule){
    whisperModule=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1');
@@ -362,89 +397,92 @@ async function loadVoiceModel(){
    whisperModule.env.useBrowserCache=true;
   }
   whisperPipeline=await whisperModule.pipeline('automatic-speech-recognition','onnx-community/whisper-tiny',{device:'wasm',dtype:'q8',progress_callback:(x)=>{
-   if(x.status==='progress'&&x.total){$('speechStatus').textContent=`Descargando modelo Whisper: ${Math.round(100*x.loaded/x.total)}%`;}
+   if(x.status==='progress'&&x.total){$('speechStatus').textContent=`Descargando modelo: ${Math.round(100*x.loaded/x.total)}%`;}
    else if(x.status==='initiate')$('speechStatus').textContent='Preparando archivo: '+(x.file||'modelo');
-   else if(x.status==='done')$('speechStatus').textContent='Archivo preparado: '+(x.file||'modelo');
   }});
-  voiceEngineReady=true;$('voiceBtn').disabled=false;btn.textContent='Whisper preparado';
-  $('speechStatus').textContent='Whisper preparado. Pulsa Activar voz. Modelo local español; la primera descarga queda en caché del navegador.';
- }catch(e){btn.disabled=false;btn.textContent='Reintentar Whisper';$('speechStatus').textContent='No se pudo preparar Whisper: '+(e.message||e)+'. Comprueba Internet, espacio libre y vuelve a intentarlo.';console.error(e)}
+  voiceEngineReady=true;
+  $('speechStatus').textContent='Whisper preparado. Comenzando el análisis del audio guardado.';
+ }catch(e){
+  $('postStatus').textContent='No se pudo preparar Whisper: '+(e.message||e)+'. El vídeo y el audio siguen guardados; puedes reintentar.';
+  $('speechStatus').textContent='Error al preparar el motor.';
+  btn.disabled=false;throw e;
+ }
 }
 function resampleTo16k(input,fromRate){
- if(fromRate===16000)return input;
+ if(fromRate===16000)return new Float32Array(input);
  const ratio=fromRate/16000,len=Math.floor(input.length/ratio),out=new Float32Array(len);
  for(let i=0;i<len;i++){const pos=i*ratio,left=Math.floor(pos),frac=pos-left;out[i]=(input[left]||0)*(1-frac)+(input[Math.min(left+1,input.length-1)]||0)*frac;}
  return out;
 }
-
 function pcm16kToWavUrl(samples){
- const data = samples instanceof Float32Array ? samples : Float32Array.from(samples);
- const buffer = new ArrayBuffer(44 + data.length * 2);
- const view = new DataView(buffer);
+ const data=samples instanceof Float32Array?samples:Float32Array.from(samples);
+ const buffer=new ArrayBuffer(44+data.length*2),view=new DataView(buffer);
  const write=(offset,str)=>{for(let i=0;i<str.length;i++)view.setUint8(offset+i,str.charCodeAt(i));};
  write(0,'RIFF');view.setUint32(4,36+data.length*2,true);write(8,'WAVE');write(12,'fmt ');
  view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);
  view.setUint32(24,16000,true);view.setUint32(28,32000,true);view.setUint16(32,2,true);view.setUint16(34,16,true);
  write(36,'data');view.setUint32(40,data.length*2,true);
- let offset=44;
- for(let i=0;i<data.length;i++){const s=Math.max(-1,Math.min(1,data[i]));view.setInt16(offset,s<0?s*0x8000:s*0x7fff,true);offset+=2;}
+ let offset=44;for(let i=0;i<data.length;i++){const s=Math.max(-1,Math.min(1,data[i]));view.setInt16(offset,s<0?s*0x8000:s*0x7fff,true);offset+=2;}
  return URL.createObjectURL(new Blob([buffer],{type:'audio/wav'}));
 }
-
-async function transcribeWhisperSegment(samples,startTs){
- if(!voiceOn||!whisperPipeline||whisperBusy||samples.length<16000)return;
- // Normaliza SIEMPRE a un Float32Array nuevo del mismo contexto JS.
- // Evita entregar objetos AudioBuffer/Tensor/TypedArray de otro contexto al feature extractor.
- try {
-  if(samples instanceof Float32Array) samples=new Float32Array(samples);
-  else if(samples && samples.buffer instanceof ArrayBuffer) samples=new Float32Array(samples.buffer.slice(samples.byteOffset||0,(samples.byteOffset||0)+samples.byteLength));
-  else if(Array.isArray(samples)) samples=Float32Array.from(samples);
-  else throw new Error('La captura no es una señal de audio válida: '+Object.prototype.toString.call(samples));
- } catch(normalizeError) {
-  $('speechStatus').textContent='Error preparando audio: '+normalizeError.message;
-  return;
+async function transcribeSavedAudio(){
+ const btn=$('transcribeSavedBtn');
+ if(!audioBlob){$('postStatus').textContent='No hay audio guardado. Graba y detén un tramo antes de transcribir.';return}
+ if(whisperBusy)return;
+ whisperBusy=true;btn.disabled=true;
+ try{
+  await loadVoiceModel();
+  $('postStatus').textContent='Leyendo el audio guardado. Esto puede tardar, pero no afecta al vídeo ya grabado.';
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)throw new Error('Este navegador no permite decodificar el audio guardado.');
+  if(!sessionAudioContext)sessionAudioContext=new AudioCtx();
+  const arrayBuffer=await audioBlob.arrayBuffer();
+  const decoded=await sessionAudioContext.decodeAudioData(arrayBuffer.slice(0));
+  const channels=decoded.numberOfChannels,mono=new Float32Array(decoded.length);
+  for(let c=0;c<channels;c++){const ch=decoded.getChannelData(c);for(let i=0;i<ch.length;i++)mono[i]+=ch[i]/channels;}
+  const samples=resampleTo16k(mono,decoded.sampleRate);
+  const chunkSize=16000*20,total=Math.ceil(samples.length/chunkSize);
+  let allText=[];
+  for(let i=0;i<total;i++){
+   const part=samples.slice(i*chunkSize,Math.min(samples.length,(i+1)*chunkSize));
+   if(part.length<4000)continue;
+   $('speechStatus').textContent=`Transcribiendo fragmento ${i+1} de ${total}…`;
+   const wavUrl=pcm16kToWavUrl(part);
+   try{
+    const result=await whisperPipeline(wavUrl,{language:'spanish',task:'transcribe',return_timestamps:false});
+    const text=(result&&result.text||'').trim().replace(/\s+/g,' ');
+    if(text){
+     allText.push(text);
+     $('speechText').textContent=allText.join(' ');
+     const segmentTs=recordStart+(i*20*1000);
+     handleUtterance(text,segmentTs);
+    }
+   }finally{URL.revokeObjectURL(wavUrl);}
+  }
+  $('postStatus').textContent=`Análisis terminado: ${allText.length} fragmentos con texto. Revisa las notas antes de exportar el PDF.`;
+  $('speechStatus').textContent=allText.length?'Transcripción finalizada.':'No se detectó voz clara en el audio.';
+  if(!allText.length)$('speechText').textContent='No se ha detectado una frase reconocible.';
+  renderNotes();
+ }catch(e){
+  $('postStatus').textContent='Falló el procesamiento posterior: '+(e.message||e)+'. El vídeo y el audio originales siguen guardados; puedes reintentar.';
+  $('speechStatus').textContent='Error de transcripción.';
+  console.error(e);
+ }finally{whisperBusy=false;btn.disabled=false;}
+}
+function updateRecordedOverlay(){
+ if(!$('recordedVideo').src||!track.length||!recordStart)return;
+ const target=recordStart+$('recordedVideo').currentTime*1000;
+ let nearest=null,best=Infinity;
+ for(const p of track){const d=Math.abs(p.ts-target);if(d<best){best=d;nearest=p;}}
+ if(nearest){
+  $('playbackKm').textContent=Number(nearest.km).toFixed(3)+' km';
+  $('playbackGps').textContent=`${nearest.lat.toFixed(6)}, ${nearest.lon.toFixed(6)} · ±${Math.round(nearest.acc)} m`;
  }
- whisperBusy=true;
- try{
-  $('speechStatus').textContent='Whisper transcribiendo audio ('+samples.constructor.name+', '+samples.length+' muestras)…';
-  const wavUrl=pcm16kToWavUrl(samples);
-  let result;
-  try { result=await whisperPipeline(wavUrl,{language:'spanish',task:'transcribe',return_timestamps:false}); }
-  finally { URL.revokeObjectURL(wavUrl); }
-  const text=(result&&result.text||'').trim().replace(/\s+/g,' ');
-  if(text){$('speechText').textContent=text;$('speechStatus').textContent='Transcripción: '+text;handleUtterance(text,startTs);}
-  else $('speechStatus').textContent='Audio procesado; no se detectó una frase clara.';
- }catch(e){$('speechStatus').textContent='Error al transcribir: '+(e.message||e);console.error(e)}
- finally{whisperBusy=false;}
 }
-async function voiceStart(){
- if(!voiceEngineReady||!whisperPipeline){$('speechStatus').textContent='Primero prepara Whisper y espera a que termine la descarga.';return}
- if(!stream||!stream.getAudioTracks().some(t=>t.readyState==='live')){$('speechStatus').textContent='Prepara primero la cámara y el micrófono.';return}
- try{
-  const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)throw new Error('Este navegador no permite procesar audio.');
-  if(!audioContext)audioContext=new AudioCtx();if(!audioSource)audioSource=audioContext.createMediaStreamSource(stream);
-  if(!processorNode){processorNode=audioContext.createScriptProcessor(4096,1,1);processorNode.onaudioprocess=e=>{
-   if(!voiceOn)return;
-   const frame=new Float32Array(e.inputBuffer.getChannelData(0));audioFrames.push(frame);audioFrameCount+=frame.length;
-   if(!segmentStartTs)segmentStartTs=Date.now();
-   // Fragmentos de 5 segundos: mantiene baja la memoria y permite generar notas durante el tramo.
-   if(audioFrameCount>=audioContext.sampleRate*5&&!whisperBusy){
-    const merged=new Float32Array(audioFrameCount);let off=0;for(const f of audioFrames){merged.set(f,off);off+=f.length;}
-    const start=segmentStartTs;audioFrames=[];audioFrameCount=0;segmentStartTs=Date.now();
-    const samples=resampleTo16k(merged,audioContext.sampleRate);transcribeWhisperSegment(samples,start);
-   }
-  };}
-  if(!silentGain){silentGain=audioContext.createGain();silentGain.gain.value=0;}
-  if(!audioSource.__llueraConnected){audioSource.connect(processorNode);processorNode.connect(silentGain);silentGain.connect(audioContext.destination);audioSource.__llueraConnected=true;}
-  await audioContext.resume();if(audioContext.state!=='running')throw new Error('El navegador no ha permitido activar el procesamiento de audio.');
-  audioFrames=[];audioFrameCount=0;segmentStartTs=Date.now();voiceOn=true;$('voiceBtn').textContent='Parar voz';$('speechStatus').textContent='Whisper escuchando. Habla con claridad; la transcripción aparecerá al procesar cada fragmento de unos 5 segundos.';$('speechText').textContent='Esperando voz…';
- }catch(e){voiceOn=false;$('voiceBtn').textContent='Activar voz';$('speechStatus').textContent='No se pudo iniciar Whisper: '+(e.message||e)}
-}
-function voiceStop(){
- const hadPending=audioFrames.length>0&&audioContext&&whisperPipeline&&!whisperBusy;
- voiceOn=false;$('voiceBtn').textContent='Activar voz';
- if(hadPending){const merged=new Float32Array(audioFrameCount);let off=0;for(const f of audioFrames){merged.set(f,off);off+=f.length;}const start=segmentStartTs;audioFrames=[];audioFrameCount=0;whisperBusy=true;const finalSamples=new Float32Array(resampleTo16k(merged,audioContext.sampleRate));const finalWavUrl=pcm16kToWavUrl(finalSamples);whisperPipeline(finalWavUrl,{language:'spanish',task:'transcribe',return_timestamps:false}).then(r=>{const text=(r&&r.text||'').trim();if(text){$('speechText').textContent=text;handleUtterance(text,start);}}).catch(e=>$('speechStatus').textContent='Error al cerrar el último fragmento: '+e.message).finally(()=>{whisperBusy=false;$('speechStatus').textContent='Reconocimiento detenido.';});}
- else $('speechStatus').textContent='Reconocimiento detenido.';
+function updatePostRecordReady(){
+ const ready=!!videoUrl&&!!audioBlob;
+ $('transcribeSavedBtn').disabled=!ready||whisperBusy;
+ if(ready)$('postStatus').textContent='Vídeo y audio guardados. Ya puedes transcribir el audio y crear las notas.';
 }
 function bearing(a,b){const r=x=>x*Math.PI/180,y1=r(a.lat),y2=r(b.lat),dl=r(b.lon-a.lon);return (Math.atan2(Math.sin(dl)*Math.cos(y2),Math.cos(y1)*Math.sin(y2)-Math.sin(y1)*Math.cos(y2)*Math.cos(dl))*180/Math.PI+360)%360}
 function angleDelta(a,b){return ((b-a+540)%360)-180}
@@ -481,7 +519,6 @@ function handleUtterance(text,segmentTs=Date.now()){
  if(p.dirs.length&&!p.curve){$('speechStatus').textContent='He oído la dirección; falta el número o «gancho».';return}
  if(p.curve&&!p.dirs.length){$('speechStatus').textContent='He oído el tipo de curva; falta izquierda o derecha.';return}
 }
-function voiceStop(){voiceOn=false;$('voiceBtn').textContent='Activar voz';$('speechStatus').textContent='Reconocimiento detenido.'}
 
 let reviewVideoUrl=null,reviewIndex=0;
 function jumpToNote(i){
@@ -523,6 +560,10 @@ function exportGPX(){
  download('lluera-reconocimiento.gpx',g,'application/gpx+xml');
 }
 function exportCSV(){let rows=[['Km','Direccion','Curva','Referencias','Latitud','Longitud','Precision_m','Segundo_video','Frase_reconocida'],...notes.map(n=>[n.km,n.dir,n.curve,(n.tags||[]).join('|'),n.lat,n.lon,n.acc,n.videoSec,n.utterance])];download('lluera-notas.csv','\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv;charset=utf-8')}
+function downloadTelemetry(){
+ const payload={app:'Lluera Notes',stage:$('stageName').value||'Reconocimiento',recordStart,sessionEndTs,track:track.map(p=>({timestamp:new Date(p.ts).toISOString(),elapsedSeconds:recordStart?((p.ts-recordStart)/1000):null,km:Number(p.km),latitude:p.lat,longitude:p.lon,accuracyMeters:p.acc,speedMps:p.speed}))};
+ download('lluera-telemetria-gps.json',JSON.stringify(payload,null,2),'application/json');
+}
 function printNotes(){let rows=notes.map(n=>`<tr><td>${n.km.toFixed(3)}</td><td><b>${n.dir}-${n.curve}</b></td><td>${(n.tags||[]).join(', ')}</td><td>${n.lat.toFixed(6)}, ${n.lon.toFixed(6)}</td></tr>`).join('');let win=window.open('','_blank');if(!win){alert('Permite ventanas emergentes para imprimir');return}win.document.write(`<html><head><title>Notas Lluera</title><style>body{font:14px Arial;padding:20px}h1{font-size:20px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #bbb;padding:8px;text-align:left}</style></head><body><h1>${String($('stageName').value||'Reconocimiento').replace(/[<>&]/g,'')} · Lluera Rallye Team</h1><table><tr><th>Km</th><th>Nota</th><th>Referencias</th><th>GPS</th></tr>${rows}</table><script>window.print()<\/script></body></html>`);win.document.close()}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));if(b.dataset.tab==='notes')renderNotes()});
 $('reviewAllBtn').onclick=()=>{notes.forEach(n=>n.confirmed=true);save()};
@@ -533,9 +574,9 @@ $('downloadVideoBtn').onclick=()=>{
  a.download=(($('stageName').value||'lluera-reconocimiento').replace(/[^a-z0-9-_]/gi,'_'))+'.webm';
  document.body.appendChild(a);a.click();a.remove();
 };
-$('loadVoiceModelBtn').onclick=loadVoiceModel;$('resetGpsBtn').onclick=resetGpsMeter;$('prepareBtn').onclick=prepare;$('startBtn').onclick=startRec;$('stopBtn').onclick=stopRec;$('voiceBtn').onclick=()=>voiceOn?voiceStop():voiceStart();
+$('transcribeSavedBtn').onclick=transcribeSavedAudio;$('resetGpsBtn').onclick=resetGpsMeter;$('prepareBtn').onclick=prepare;$('startBtn').onclick=startRec;$('stopBtn').onclick=stopRec;$('recordedVideo').addEventListener('timeupdate',updateRecordedOverlay);
 $('manualMark').onclick=()=>addNote({dir:$('direction').value,curve:$('radius').value,tags:$('tag').value?[ $('tag').value]:[],anchorMethod:'marca manual en GPS actual'},'manual');
-$('printBtn').onclick=printNotes;
+$('printBtn').onclick=printNotes;$('downloadTelemetryBtn').onclick=downloadTelemetry;
 $('clearBtn').onclick=()=>{if(confirm('¿Borrar todas las notas y el recorrido GPS guardados?')){notes=[];track=[];distanceM=0;lastPos=null;save();updateHUD()}};
 renderNotes();updateHUD();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
