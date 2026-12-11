@@ -185,6 +185,45 @@ main{width:100%;max-width:none;flex:1;min-height:0;height:auto;display:flex;flex
  #review #notesTable{min-width:490px}
 }
 
+
+/* v37: permitir recorrer Crear notas para llegar al listado sin mover los demás menús */
+#review{
+ display:flex!important;
+ flex-direction:column!important;
+ flex:1 1 auto!important;
+ min-height:0!important;
+ height:100%!important;
+ overflow-y:auto!important;
+ overflow-x:hidden!important;
+ overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;
+ padding-bottom:10px;
+}
+#review>.panel{flex:0 0 auto!important;min-height:0}
+#review>.panel:first-child{width:100%}
+#review>.panel:first-child .videoWrap{height:30dvh;min-height:150px;max-height:300px}
+#review>.panel:nth-child(2){width:100%}
+#review>.panel:nth-child(3){
+ display:flex;
+ flex-direction:column;
+ flex:0 0 auto!important;
+ min-height:180px;
+ width:100%;
+}
+#review>.panel:nth-child(3) .tableWrap{
+ flex:0 0 auto!important;
+ min-height:100px;
+ max-height:34dvh;
+ overflow:auto!important;
+ overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;
+}
+#review #notesTable{min-width:520px}
+@media(max-height:700px){
+ #review>.panel:first-child .videoWrap{height:25dvh;min-height:120px}
+ #review>.panel:nth-child(3) .tableWrap{max-height:30dvh}
+}
+
 </style>
 </head>
 <body>
