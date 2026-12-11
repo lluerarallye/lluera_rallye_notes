@@ -140,6 +140,51 @@ main{width:100%;max-width:none;flex:1;min-height:0;height:auto;display:flex;flex
  #recordGrid .actions>*{padding:6px 2px;font-size:10px}
 }
 
+
+/* v36: pantalla Crear notas optimizada para vídeo grande y lista desplazable */
+#review{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden}
+#review>.panel{margin:0;min-width:0}
+#review>.panel:first-child{flex:0 0 auto;padding:7px}
+#review>.panel:first-child>b{display:block;font-size:13px;margin-bottom:3px}
+#review .stageNameRow{margin-top:3px!important;gap:5px}
+#review .stageNameRow label{font-size:10px}
+#review .stageNameRow input{padding:6px;font-size:12px}
+#review .stageNameRow button{padding:6px 5px;font-size:11px}
+#review #videoFile{display:block;width:100%;font-size:11px;margin:4px 0}
+#review .videoWrap{width:100%;max-width:none;height:29dvh;min-height:150px;max-height:270px;aspect-ratio:auto;margin:4px 0 0!important;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#review .videoWrap video{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;background:#000}
+#review .videoWrap .overlay{top:5px;left:5px;right:5px;padding:5px}
+#review .videoWrap .overlay strong{font-size:16px}
+#review .videoWrap .overlay span{font-size:10px}
+#review>.panel:first-child>.row:last-child{margin-top:5px!important;gap:5px;align-items:end}
+#review>.panel:first-child>.row:last-child .field label{font-size:10px}
+#review>.panel:first-child>.row:last-child input{padding:6px;font-size:12px}
+#review>.panel:first-child>.row:last-child button{padding:7px;font-size:11px}
+#review>.panel:nth-child(2){flex:0 0 auto;padding:7px}
+#review>.panel:nth-child(2)>b{font-size:13px}
+#review>.panel:nth-child(2) .row{margin-top:5px!important;gap:5px}
+#review>.panel:nth-child(2) .field{min-width:0}
+#review>.panel:nth-child(2) label{font-size:10px}
+#review>.panel:nth-child(2) select,
+#review>.panel:nth-child(2) input{min-width:0;padding:6px;font-size:12px}
+#review #addManualNote{margin-top:6px!important;padding:8px;font-size:12px}
+#review>.panel:nth-child(3){flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding:7px}
+#review>.panel:nth-child(3)>b{flex:0 0 auto;font-size:13px;margin-bottom:4px}
+#review>.panel:nth-child(3) .tableWrap{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#review #notesTable{width:100%;min-width:520px;font-size:11px}
+#review #notesTable th,#review #notesTable td{padding:5px 4px;white-space:nowrap}
+#review #notesTable thead{position:sticky;top:0;z-index:2}
+@media(max-height:700px){
+ #review .videoWrap{height:25dvh;min-height:120px}
+ #review>.panel:nth-child(2){padding:5px}
+ #review>.panel:nth-child(2) .row{margin-top:3px!important}
+ #review #addManualNote{padding:6px;margin-top:4px!important}
+}
+@media(max-width:390px){
+ #review .videoWrap{height:25dvh;min-height:115px}
+ #review #notesTable{min-width:490px}
+}
+
 </style>
 </head>
 <body>
