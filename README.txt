@@ -20,7 +20,7 @@ Aplicación web progresiva independiente para tomar notas durante reconocimiento
 - El GPS suma distancias entre posiciones con precisión declarada de 30 m o mejor y filtra saltos grandes. No sustituye a un tripmaster calibrado.
 - Las marcas guardan el segundo transcurrido de la grabación, no insertan capítulos dentro del vídeo.
 - Las referencias se guardan en el almacenamiento local del navegador. Exporta una copia JSON periódicamente.
-- El vídeo se descarga al detener la grabación; no se guarda dentro de la app.
+- El vídeo se descarga al detener la grabación; no se guarda dentro de la app.\n- El archivo final se genera en vertical 9:16. La aplicación no fuerza la pantalla en horizontal ni gira la imagen.\n- El vídeo muestra distancia acumulada y coordenadas GPS (latitud/longitud), junto con la precisión estimada.
 - No se garantiza grabación con pantalla bloqueada ni compatibilidad idéntica en todos los navegadores.
 - La orientación horizontal se solicita cuando el navegador lo permite. Si no, gira físicamente el móvil.
 - Probar cámara, audio, GPS y duración de grabación en el Samsung antes de usarlo en un reconocimiento real.
