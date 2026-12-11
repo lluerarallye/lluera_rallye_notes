@@ -66,6 +66,48 @@ button:disabled{opacity:.4;cursor:not-allowed}
 }
 @media(max-width:380px){#cameraLayout{grid-template-columns:96px minmax(0,1fr)}.cameraSide .panel{padding:5px}.controls button{font-size:10px}}
 
+
+/* V17: prioriza una vista previa de cámara más grande y controles compactos */
+@media(max-width:699px){
+  main{padding:4px}
+  .tabs{gap:3px;margin-bottom:4px}
+  .tab{padding:5px 7px;font-size:11px;border-radius:7px}
+  #cameraLayout{
+    grid-template-columns:minmax(0,40%) minmax(0,1fr);
+    gap:5px;
+  }
+  .videoBox{
+    width:100%;
+    height:min(49vh,440px);
+    max-height:49vh;
+    aspect-ratio:9/16;
+  }
+  .cameraSide{gap:4px}
+  .cameraSide .panel{padding:5px;border-radius:7px}
+  .stats{gap:3px}
+  .stat{padding:3px 2px}
+  .stat b{font-size:13px}
+  .stat span{font-size:8px}
+  #resetGpsBtn{padding:5px 3px;font-size:9px;line-height:1.1;margin-top:4px!important}
+  #gpsResetStatus{font-size:8px;line-height:1.1;margin:2px 0 0}
+  .controls{gap:3px}
+  .controls button{padding:5px 3px;font-size:9px;line-height:1.05;border-radius:6px}
+  .cameraSide p.muted{font-size:8px;line-height:1.1;margin:3px 0 0}
+  .cameraSide b{font-size:10px}
+  #speechText{min-height:27px;padding:4px;font-size:10px;line-height:1.15}
+  #speechStatus{font-size:8px;line-height:1.1;max-height:26px;overflow:hidden}
+  .field{gap:1px}
+  .field label{font-size:8px}
+  .cameraSide select{padding:4px 3px;font-size:9px}
+  #manualMark{padding:5px 3px;font-size:9px;margin-top:4px!important;line-height:1.05}
+  #recordStatus{font-size:9px!important;line-height:1.1;padding:3px 1px!important}
+}
+@media(max-width:380px){
+  #cameraLayout{grid-template-columns:minmax(0,38%) minmax(0,1fr)}
+  .videoBox{height:min(46vh,390px);max-height:46vh}
+  .controls button{font-size:8px;padding:4px 2px}
+}
+
 </style>
 </head>
 <body>
@@ -295,10 +337,11 @@ function resampleTo16k(input,fromRate){
 }
 async function transcribeWhisperSegment(samples,startTs){
  if(!voiceOn||!whisperPipeline||whisperBusy||samples.length<16000)return;
+ if(!(samples instanceof Float32Array)) samples=Float32Array.from(samples);
  whisperBusy=true;
  try{
   $('speechStatus').textContent='Whisper transcribiendo fragmento…';
-  const result=await whisperPipeline({audio:samples,sampling_rate:16000},{language:'spanish',task:'transcribe',return_timestamps:false});
+  const result=await whisperPipeline(samples,{language:'spanish',task:'transcribe',return_timestamps:false});
   const text=(result&&result.text||'').trim().replace(/\s+/g,' ');
   if(text){$('speechText').textContent=text;$('speechStatus').textContent='Transcripción: '+text;handleUtterance(text,startTs);}
   else $('speechStatus').textContent='Audio procesado; no se detectó una frase clara.';
@@ -331,7 +374,7 @@ async function voiceStart(){
 function voiceStop(){
  const hadPending=audioFrames.length>0&&audioContext&&whisperPipeline&&!whisperBusy;
  voiceOn=false;$('voiceBtn').textContent='Activar voz';
- if(hadPending){const merged=new Float32Array(audioFrameCount);let off=0;for(const f of audioFrames){merged.set(f,off);off+=f.length;}const start=segmentStartTs;audioFrames=[];audioFrameCount=0;whisperBusy=true;whisperPipeline({audio:resampleTo16k(merged,audioContext.sampleRate),sampling_rate:16000},{language:'spanish',task:'transcribe'}).then(r=>{const text=(r&&r.text||'').trim();if(text){$('speechText').textContent=text;handleUtterance(text,start);}}).catch(e=>$('speechStatus').textContent='Error al cerrar el último fragmento: '+e.message).finally(()=>{whisperBusy=false;$('speechStatus').textContent='Reconocimiento detenido.';});}
+ if(hadPending){const merged=new Float32Array(audioFrameCount);let off=0;for(const f of audioFrames){merged.set(f,off);off+=f.length;}const start=segmentStartTs;audioFrames=[];audioFrameCount=0;whisperBusy=true;whisperPipeline(resampleTo16k(merged,audioContext.sampleRate),{language:'spanish',task:'transcribe',return_timestamps:false}).then(r=>{const text=(r&&r.text||'').trim();if(text){$('speechText').textContent=text;handleUtterance(text,start);}}).catch(e=>$('speechStatus').textContent='Error al cerrar el último fragmento: '+e.message).finally(()=>{whisperBusy=false;$('speechStatus').textContent='Reconocimiento detenido.';});}
  else $('speechStatus').textContent='Reconocimiento detenido.';
 }
 function bearing(a,b){const r=x=>x*Math.PI/180,y1=r(a.lat),y2=r(b.lat),dl=r(b.lon-a.lon);return (Math.atan2(Math.sin(dl)*Math.cos(y2),Math.cos(y1)*Math.sin(y2)-Math.sin(y1)*Math.cos(y2)*Math.cos(dl))*180/Math.PI+360)%360}

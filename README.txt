@@ -19,3 +19,19 @@ LIMITACIONES IMPORTANTES
 - El fragmento se procesa después de acumular unos 5 segundos; no es transcripción instantánea.
 - La asociación de voz con la curva sigue siendo una heurística GPS y requiere revisión en segunda pasada.
 - El vídeo conserva su grabación de audio original aunque el reconocimiento falle.
+
+
+V16 - CORRECCIÓN DE TRANSCRIPCIÓN
+- Corrige el error: WhisperFeatureExtractor esperaba Float32Array y recibía un objeto.
+- Las llamadas al pipeline entregan ahora directamente el Float32Array remuestreado a 16 kHz, según la API de Transformers.js.
+- Se actualiza la caché del service worker para forzar la nueva versión.
+- Mantiene la cámara, GPS a cero, notas, pantalla compacta y resto de funciones.
+- Requiere probar descarga/modelo y transcripción real en el Samsung; no se ha podido probar físicamente en el dispositivo.
+
+
+V17 - AJUSTE DE PANTALLA DE GRABACIÓN
+- Aumenta la columna de cámara a aproximadamente el 40% del ancho móvil.
+- Aumenta la altura de la vista previa hasta el 49% de la altura de pantalla.
+- Reduce tamaño, relleno y tipografía de botones, estadísticas y controles.
+- Mantiene la distribución compacta, el GPS a cero y la integración Whisper de v16.
+- La disposición debe verificarse visualmente en el teléfono; no se ha probado físicamente en Samsung.
