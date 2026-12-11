@@ -1,6 +1,8 @@
-LLUERA NOTES v23 — GRABACIÓN SIMPLE Y NOTAS MANUALES
+LLUERA NOTES v38 — CORRECCIÓN DE NAVEGACIÓN
 
 CAMBIOS PRINCIPALES
+- Corregido el bloqueo que impedía salir de «Crear notas» y cambiar a los demás menús.
+- Actualizada la caché del service worker para forzar la instalación de esta corrección.
 - Eliminado Whisper y todo el reconocimiento automático de voz.
 - Una única instancia de MediaRecorder graba simultáneamente la cámara trasera y el micrófono del teléfono.
 - El GPS funciona por separado y muestra kilometraje, coordenadas, velocidad y precisión.

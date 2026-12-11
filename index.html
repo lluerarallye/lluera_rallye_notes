@@ -224,6 +224,8 @@ main{width:100%;max-width:none;flex:1;min-height:0;height:auto;display:flex;flex
  #review>.panel:nth-child(3) .tableWrap{max-height:30dvh}
 }
 
+/* v38: corregir bloqueo de navegación: una vista oculta debe poder ocultarse aunque #review tenga display:flex!important */
+#review.hidden{display:none!important}
 </style>
 </head>
 <body>
