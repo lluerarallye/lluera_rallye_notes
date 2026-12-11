@@ -1,8 +1,8 @@
-LLUERA NOTES v38 — CORRECCIÓN DE NAVEGACIÓN
+LLUERA NOTES v39 — NAVEGACIÓN REFORZADA
 
 CAMBIOS PRINCIPALES
-- Corregido el bloqueo que impedía salir de «Crear notas» y cambiar a los demás menús.
-- Actualizada la caché del service worker para forzar la instalación de esta corrección.
+- La navegación controla ahora la visibilidad de cada pantalla directamente desde JavaScript con prioridad explícita, evitando que reglas CSS de «Crear notas» bloqueen los demás menús.
+- Actualizada la caché del service worker. La página principal usa red primero para evitar servir una versión HTML antigua desde caché.
 - Eliminado Whisper y todo el reconocimiento automático de voz.
 - Una única instancia de MediaRecorder graba simultáneamente la cámara trasera y el micrófono del teléfono.
 - El GPS funciona por separado y muestra kilometraje, coordenadas, velocidad y precisión.

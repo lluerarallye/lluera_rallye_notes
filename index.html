@@ -296,7 +296,23 @@ function addManualNote(){const kmValue=Number($('noteKm').value);if(!Number.isFi
 function renderNotes(){const body=$('notesBody');if(!body)return;body.innerHTML='';const sorted=[...notes].sort(compareNotes);sorted.forEach((n,i)=>{const prev=i?sorted[i-1].km:null,delta=prev===null?'—':`${Math.round((n.km-prev)*1000)} m`;const tr=document.createElement('tr');tr.innerHTML=`<td>${fmtKm(n.km)}</td><td>${delta}</td><td><b>${n.dir==='R'?'RECTA':n.dir+'-'+n.curve}</b></td><td>${safeText(n.tag||'—')}</td><td>${n.videoSec==null?'—':n.videoSec.toFixed(1)+' s'}</td><td><button data-delete="${n.id}" class="danger">×</button></td>`;body.appendChild(tr);});}
 $('notesBody').addEventListener('click',e=>{const id=e.target.dataset.delete;if(id){notes=notes.filter(n=>String(n.id)!==String(id));persist();renderNotes();}});
 function makePdf(){const sorted=[...notes].sort(compareNotes);const rows=sorted.map((n,i)=>{const d=i?Math.round((n.km-sorted[i-1].km)*1000)+' m':'—';return `<tr><td>${fmtKm(n.km)}</td><td>${d}</td><td><b>${n.dir==='R'?'RECTA':n.dir+'-'+n.curve}</b></td><td>${safeText(n.tag||'')}</td><td>${n.videoSec==null?'':n.videoSec.toFixed(1)+' s'}</td></tr>`}).join('');const w=window.open('','_blank');if(!w){alert('Permite ventanas emergentes para generar el PDF.');return;}w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Roadbook Lluera</title><style>body{font:14px Arial;padding:24px}h1{font-size:20px}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #bbb;padding:8px;text-align:left}th{background:#eee}</style></head><body><h1>${($('stageName').value||'Reconocimiento').replace(/[<>&]/g,'')} · Lluera Rallye Team</h1><table><thead><tr><th>Km</th><th>Distancia desde anterior</th><th>Nota</th><th>Referencia</th><th>Vídeo</th></tr></thead><tbody>${rows}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();}
-function switchTab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!==name));if(name==='review')renderNotes();}
+function switchTab(name){
+ const views=document.querySelectorAll('.view');
+ views.forEach(v=>{
+  const active=v.id===name;
+  v.classList.toggle('hidden',!active);
+  v.style.setProperty('display',active?'flex':'none','important');
+  v.setAttribute('aria-hidden',String(!active));
+ });
+ document.querySelectorAll('.tab').forEach(b=>{
+  const active=b.dataset.tab===name;
+  b.classList.toggle('active',active);
+  b.setAttribute('aria-selected',String(active));
+ });
+ if(name==='review')renderNotes();
+}
+// Estado inicial explícito: evita que reglas CSS de una vista prevalezcan sobre la navegación.
+switchTab('record');
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 $('prepare').onclick=prepare;$('start').onclick=startRecording;$('stop').onclick=stopRecording;$('zeroGps').onclick=zeroGps;$('addManualNote').onclick=addManualNote;$('useVideoPosition').onclick=useVideoPosition;$('seekBtn').onclick=()=>{const v=$('reviewVideo'),s=Number($('seekSeconds').value);if(v.src&&Number.isFinite(s)&&s>=0)v.currentTime=Math.min(s,v.duration||s);};$('makePdf').onclick=makePdf;$('stageName').addEventListener('change',persist);$('reviewVideo').addEventListener('timeupdate',updateReviewOverlay);$('reviewVideo').addEventListener('pause',useVideoPosition);$('videoFile').addEventListener('change',e=>loadVideoFile(e.target.files?.[0]));$('downloadVideo').onclick=()=>{if(!videoBlob&&!videoUrl){alert('No hay vídeo para descargar.');return;}const a=document.createElement('a');a.href=videoUrl;a.download=(($('stageName').value||'lluera-tramo').replace(/[^a-z0-9-_]/gi,'_'))+'.webm';a.click();};$('clearSession').onclick=()=>{if(confirm('¿Borrar todas las notas y el recorrido GPS?')){notes=[];track=[];distanceM=0;lastFix=null;persist();renderNotes();updateGpsUI();}};
 window.addEventListener('pagehide',()=>{if(recording&&mediaRecorder&&mediaRecorder.state!=='inactive'){try{mediaRecorder.stop()}catch(e){}}if(mediaStream)mediaStream.getTracks().forEach(t=>t.stop());stopGps();});
